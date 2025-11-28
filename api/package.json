@@ -1,0 +1,28 @@
+{
+  "name": "api",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "start": "ts-node-dev --respawn --transpile-only --exit-child --project tsconfig.app.json -r dotenv/config src/main.ts",
+    "build": "tsc -p tsconfig.app.json",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@nestjs/common": "*",
+    "@nestjs/core": "*",
+    "@nestjs/platform-express": "*",
+    "@nestjs/serve-static": "*",
+    "class-transformer": "*",
+    "class-validator": "*",
+    "jsonwebtoken": "*",
+    "reflect-metadata": "*",
+    "rxjs": "*"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "*",
+    "@types/jsonwebtoken": "*",
+    "@types/node": "*",
+    "ts-node-dev": "*",
+    "typescript": "*"
+  }
+}
