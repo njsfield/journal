@@ -7,11 +7,13 @@
   },
   "dependencies": {
     "axios": "*",
-    "dotenv": "*"
+    "dotenv": "*",
+    "pg": "*"
   },
   "devDependencies": {
     "@types/jest": "*",
     "@types/node": "*",
+    "@types/pg": "*",
     "jest": "*",
     "ts-jest": "*",
     "ts-node": "*",

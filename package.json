@@ -8,7 +8,8 @@
     "api-e2e",
     "web",
     "test-utils",
-    "common-types"
+    "common-types",
+    "libs/data-access/postgres"
   ],
   "scripts": {
     "start:api": "yarn workspace api start",
@@ -32,6 +33,7 @@
     "dotenv": "^16.4.5",
     "empty": "0.10.1",
     "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "reflect-metadata": "^0.1.13",
@@ -48,6 +50,7 @@
     "wrap-ansi": "7.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "20.19.9",
+    "@types/pg": "^8.11.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.2.0",

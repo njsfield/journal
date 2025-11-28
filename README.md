@@ -10,6 +10,9 @@ npm i -g yarn
 # Install dependencies
 yarn
 
+# Start docker, create & seed DBs
+docker compose up -d
+
 # Build common types
 yarn build
 
@@ -18,6 +21,13 @@ yarn run start:api
 
 # Start web app (terminal 2)
 yarn run start:web
+```
+
+## Logs
+
+```bash
+# follow logs for postgres
+docker-compose logs -f postgres
 ```
 
 ## Testing

@@ -3,6 +3,8 @@
   "files": [],
   "include": ["src/**/*.ts", "src/**/*.json", "src/types/**/*.d.ts"],
   "compilerOptions": {
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
   }
 }
