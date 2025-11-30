@@ -1,6 +1,8 @@
 /* eslint-disable */
-import '@dotenvx/dotenvx/config';
+import dotenvx from '@dotenvx/dotenvx';
 import axios from 'axios';
+
+dotenvx.config({ quiet: true });
 
 module.exports = async function () {
   const host = process.env.API_HOST || 'localhost';

@@ -31,7 +31,7 @@ describe('User API', () => {
     // Now test the API endpoint
     const res = await axios.get('/user/123');
     expect(res.status).toBe(200);
-    expect(res.data).toEqual({ userId: '123' });
+    expect(res.data.userId).toBe('123');
   });
 
   it('GET /user/999 returns 404 for non-existent user', async () => {

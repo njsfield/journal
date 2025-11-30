@@ -1,8 +1,10 @@
-import '@dotenvx/dotenvx/config';
+import dotenvx from '@dotenvx/dotenvx';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import { getLogLevels } from './loglevels';
+
+dotenvx.config({ quiet: true });
 
 async function bootstrap() {
   const logLevels = getLogLevels(process.env.LOG_LEVEL);
