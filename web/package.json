@@ -10,8 +10,11 @@
     "test:open": "cypress open"
   },
   "dependencies": {
-    "react": "*",
-    "react-dom": "*"
+    "@tanstack/react-query": "5.62.11",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-router-dom": "7.1.1",
+    "use-local-storage": "3.0.0"
   },
   "devDependencies": {
     "@testing-library/dom": "*",
@@ -21,6 +24,7 @@
     "@vitejs/plugin-react": "*",
     "@vitest/coverage-v8": "*",
     "@vitest/ui": "*",
+    "babel-plugin-react-compiler": "1.0.0",
     "cypress": "^15.7.0",
     "jsdom": "*",
     "typescript": "*",
