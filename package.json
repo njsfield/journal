@@ -20,9 +20,12 @@
     "test:api:e2e": "yarn workspace api-e2e test",
     "build": "yarn build:api && yarn build:web",
     "build:api": "yarn workspace api build",
-    "build:web": "yarn workspace web build"
+    "build:web": "yarn workspace web build",
+    "db:exec": "./api/scripts/exec-postgres-script.sh",
+    "migrate:oauth": "./api/scripts/exec-postgres-script.sh api/scripts/add-oauth-fields.sql"
   },
   "dependencies": {
+    "@dotenvx/dotenvx": "^1.51.1",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
@@ -30,7 +33,6 @@
     "axios": "^1.6.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
-    "dotenv": "^16.4.5",
     "empty": "0.10.1",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.13.1",

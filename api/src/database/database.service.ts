@@ -1,11 +1,12 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { Database, DatabaseConfig, UserDAL } from '@journal/data-access-postgres';
+import { Database, DatabaseConfig, UserDAL, GoogleUserDAL } from '@journal/data-access-postgres';
 
 @Injectable()
 export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(DatabaseService.name);
   private database: Database;
   public userDAL: UserDAL;
+  public googleUserDAL: GoogleUserDAL;
 
   async onModuleInit() {
     const config: DatabaseConfig = {
@@ -20,6 +21,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
 
     this.database = new Database(config);
     this.userDAL = new UserDAL(this.database);
+    this.googleUserDAL = new GoogleUserDAL(this.database);
 
     this.logger.log('Database connection initialized successfully');
   }

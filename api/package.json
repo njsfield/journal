@@ -3,25 +3,37 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "start": "ts-node-dev --respawn --transpile-only --exit-child --project tsconfig.app.json -r dotenv/config src/main.ts",
+    "start": "ts-node-dev --respawn --transpile-only --exit-child --project tsconfig.app.json src/main.ts",
     "build": "tsc -p tsconfig.app.json",
     "test": "jest"
   },
   "dependencies": {
+    "@dotenvx/dotenvx": "^1.51.1",
     "@nestjs/common": "*",
     "@nestjs/core": "*",
+    "@nestjs/jwt": "^11.0.1",
+    "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "*",
     "@nestjs/serve-static": "*",
+    "bcrypt": "^6.0.0",
     "class-transformer": "*",
     "class-validator": "*",
     "jsonwebtoken": "*",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "passport-jwt": "^4.0.1",
     "reflect-metadata": "*",
-    "rxjs": "*"
+    "rxjs": "*",
+    "uuid": "^13.0.0"
   },
   "devDependencies": {
     "@nestjs/testing": "*",
+    "@types/bcrypt": "^6.0.0",
     "@types/jsonwebtoken": "*",
     "@types/node": "*",
+    "@types/passport-google-oauth20": "^2.0.17",
+    "@types/passport-jwt": "^4.0.1",
+    "@types/uuid": "^11.0.0",
     "ts-node-dev": "*",
     "typescript": "*"
   }
