@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import { Strategy, VerifyCallback } from 'passport-google-oauth20';
+import { Strategy, VerifyCallback, Profile } from 'passport-google-oauth20';
 import { AuthService } from '../auth.service';
 
 @Injectable()
@@ -21,16 +21,24 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   async validate(
     accessToken: string,
     refreshToken: string,
-    profile: any,
-    done: VerifyCallback,
-  ): Promise<any> {
+    profile: Profile,
+    done: VerifyCallback
+  ): Promise<void> {
     this.logger.debug(`Google OAuth validation for profile ID: ${profile.id}`);
 
     try {
-      const authResponse = await this.authService.validateUserFromGoogle(profile);
+      const authResponse = await this.authService.validateUserFromGoogle({
+        id: profile.id,
+        emails: profile.emails || [],
+        displayName: profile.displayName,
+        name: profile.name,
+      });
       done(null, authResponse);
     } catch (error) {
-      this.logger.error(`Google OAuth validation failed: ${error.message}`, error.stack);
+      this.logger.error(
+        `Google OAuth validation failed: ${error.message}`,
+        error.stack
+      );
       done(error, null);
     }
   }

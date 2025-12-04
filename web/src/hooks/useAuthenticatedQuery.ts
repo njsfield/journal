@@ -3,10 +3,6 @@ import { API_URL } from '../config';
 import { useAuth } from '../contexts/AuthContext';
 import { useRefreshToken } from './useRefreshToken';
 
-interface FetchOptions extends RequestInit {
-  endpoint: string;
-}
-
 export function useAuthenticatedQuery<T>(
   queryKey: unknown[],
   endpoint: string,
@@ -36,7 +32,9 @@ export function useAuthenticatedQuery<T>(
           });
 
           headers['Authorization'] = `Bearer ${newTokens.accessToken}`;
-          const retryResponse = await fetch(`${API_URL}${endpoint}`, { headers });
+          const retryResponse = await fetch(`${API_URL}${endpoint}`, {
+            headers,
+          });
 
           if (!retryResponse.ok) {
             throw new Error(`API error: ${retryResponse.status}`);

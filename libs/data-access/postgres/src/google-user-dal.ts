@@ -39,18 +39,29 @@ export class GoogleUserDAL {
     return result.rows[0];
   }
 
-  async createGoogleUser(googleUserData: { userId: string; googleId: string; refreshToken?: string }): Promise<GoogleUser> {
+  async createGoogleUser(googleUserData: {
+    userId: string;
+    googleId: string;
+    refreshToken?: string;
+  }): Promise<GoogleUser> {
     const result = await this.database.query<GoogleUser>(
       `INSERT INTO "googleUser" ("userId", "googleId", "refreshToken", "createdAt", "updatedAt")
        VALUES ($1, $2, $3, NOW(), NOW())
        RETURNING "userId", "googleId", "refreshToken", "createdAt", "updatedAt"`,
-      [googleUserData.userId, googleUserData.googleId, googleUserData.refreshToken || null]
+      [
+        googleUserData.userId,
+        googleUserData.googleId,
+        googleUserData.refreshToken || null,
+      ]
     );
 
     return result.rows[0];
   }
 
-  async updateRefreshToken(userId: string, refreshToken: string | null): Promise<GoogleUser> {
+  async updateRefreshToken(
+    userId: string,
+    refreshToken: string | null
+  ): Promise<GoogleUser> {
     const result = await this.database.query<GoogleUser>(
       `UPDATE "googleUser"
        SET "refreshToken" = $1, "updatedAt" = NOW()
@@ -63,9 +74,8 @@ export class GoogleUserDAL {
   }
 
   async deleteGoogleUser(userId: string): Promise<void> {
-    await this.database.query(
-      'DELETE FROM "googleUser" WHERE "userId" = $1',
-      [userId]
-    );
+    await this.database.query('DELETE FROM "googleUser" WHERE "userId" = $1', [
+      userId,
+    ]);
   }
 }

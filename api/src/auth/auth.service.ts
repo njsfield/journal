@@ -18,36 +18,49 @@ export class AuthService {
 
   constructor(
     private readonly databaseService: DatabaseService,
-    private readonly jwtService: JwtService,
+    private readonly jwtService: JwtService
   ) {}
 
-  async validateUserFromGoogle(profile: GoogleProfile): Promise<AuthResponseDto> {
+  async validateUserFromGoogle(
+    profile: GoogleProfile
+  ): Promise<AuthResponseDto> {
     this.logger.debug(`Validating Google user with googleId: ${profile.id}`);
 
     const email = profile.emails?.[0]?.value;
     if (!email) {
-      this.logger.error(`No email found in Google profile for googleId: ${profile.id}`);
+      this.logger.error(
+        `No email found in Google profile for googleId: ${profile.id}`
+      );
       throw new UnauthorizedException('No email found in Google profile');
     }
 
     this.logger.debug(`Google user email: ${email}`);
 
     // Check if Google user exists
-    let googleUser = await this.databaseService.googleUserDAL.getGoogleUserByGoogleId(profile.id);
+    let googleUser =
+      await this.databaseService.googleUserDAL.getGoogleUserByGoogleId(
+        profile.id
+      );
 
     let user;
     if (googleUser) {
       // Existing Google user - get associated user
-      this.logger.debug(`Existing Google user found with googleId: ${profile.id}, userId: ${googleUser.userId}`);
+      this.logger.debug(
+        `Existing Google user found with googleId: ${profile.id}, userId: ${googleUser.userId}`
+      );
       user = await this.databaseService.userDAL.getUserById(googleUser.userId);
     } else {
       // New Google user - check if user exists by email
-      this.logger.debug(`No existing Google user found for googleId: ${profile.id}, checking email: ${email}`);
+      this.logger.debug(
+        `No existing Google user found for googleId: ${profile.id}, checking email: ${email}`
+      );
       user = await this.databaseService.userDAL.getUserByEmail(email);
 
       if (user) {
         // User exists with this email, link Google account
-        this.logger.debug(`Linking Google account (googleId: ${profile.id}) to existing user: ${user.userId}`);
+        this.logger.debug(
+          `Linking Google account (googleId: ${profile.id}) to existing user: ${user.userId}`
+        );
         googleUser = await this.databaseService.googleUserDAL.createGoogleUser({
           userId: user.userId,
           googleId: profile.id,
@@ -55,10 +68,17 @@ export class AuthService {
       } else {
         // Create new user
         const userId = uuidv4();
-        const name = profile.displayName ||
-                     (profile.name ? `${profile.name.givenName || ''} ${profile.name.familyName || ''}`.trim() : undefined);
+        const name =
+          profile.displayName ||
+          (profile.name
+            ? `${profile.name.givenName || ''} ${
+                profile.name.familyName || ''
+              }`.trim()
+            : undefined);
 
-        this.logger.debug(`Creating new user with userId: ${userId}, email: ${email}, googleId: ${profile.id}`);
+        this.logger.debug(
+          `Creating new user with userId: ${userId}, email: ${email}, googleId: ${profile.id}`
+        );
         user = await this.databaseService.userDAL.createUser({
           userId,
           email,
@@ -78,9 +98,14 @@ export class AuthService {
 
     // Hash and store refresh token
     const hashedRefreshToken = await bcrypt.hash(tokens.refreshToken, 10);
-    await this.databaseService.googleUserDAL.updateRefreshToken(user.userId, hashedRefreshToken);
+    await this.databaseService.googleUserDAL.updateRefreshToken(
+      user.userId,
+      hashedRefreshToken
+    );
 
-    this.logger.debug(`Successfully authenticated user: ${user.userId} with googleId: ${profile.id}`);
+    this.logger.debug(
+      `Successfully authenticated user: ${user.userId} with googleId: ${profile.id}`
+    );
 
     return {
       accessToken: tokens.accessToken,
@@ -93,7 +118,10 @@ export class AuthService {
     };
   }
 
-  async generateTokens(userId: string, email: string): Promise<{ accessToken: string; refreshToken: string }> {
+  async generateTokens(
+    userId: string,
+    email: string
+  ): Promise<{ accessToken: string; refreshToken: string }> {
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(
         {
@@ -122,19 +150,25 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  async refreshTokens(userId: string, refreshToken: string): Promise<RefreshResponseDto> {
+  async refreshTokens(
+    userId: string,
+    refreshToken: string
+  ): Promise<RefreshResponseDto> {
     this.logger.debug(`Refreshing tokens for userId: ${userId}`);
 
     // Get user and Google user
     const user = await this.databaseService.userDAL.getUserById(userId);
     if (!user || !user.email) {
-      this.logger.error(`User not found or missing email for userId: ${userId}`);
+      this.logger.error(
+        `User not found or missing email for userId: ${userId}`
+      );
       throw new UnauthorizedException('User not found');
     }
 
     this.logger.debug(`Found user with email: ${user.email}`);
 
-    const googleUser = await this.databaseService.googleUserDAL.getGoogleUserByUserId(userId);
+    const googleUser =
+      await this.databaseService.googleUserDAL.getGoogleUserByUserId(userId);
     if (!googleUser || !googleUser.refreshToken) {
       this.logger.error(`No refresh token found for userId: ${userId}`);
       throw new UnauthorizedException('No refresh token found');
@@ -143,20 +177,28 @@ export class AuthService {
     this.logger.debug(`Verifying refresh token for userId: ${userId}`);
 
     // Verify refresh token matches stored hash
-    const isValidToken = await bcrypt.compare(refreshToken, googleUser.refreshToken);
+    const isValidToken = await bcrypt.compare(
+      refreshToken,
+      googleUser.refreshToken
+    );
     if (!isValidToken) {
       this.logger.error(`Invalid refresh token provided for userId: ${userId}`);
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    this.logger.debug(`Refresh token valid, generating new tokens for userId: ${userId}`);
+    this.logger.debug(
+      `Refresh token valid, generating new tokens for userId: ${userId}`
+    );
 
     // Generate new tokens (rotation)
     const tokens = await this.generateTokens(user.userId, user.email);
 
     // Hash and store new refresh token
     const hashedRefreshToken = await bcrypt.hash(tokens.refreshToken, 10);
-    await this.databaseService.googleUserDAL.updateRefreshToken(user.userId, hashedRefreshToken);
+    await this.databaseService.googleUserDAL.updateRefreshToken(
+      user.userId,
+      hashedRefreshToken
+    );
 
     this.logger.debug(`Successfully refreshed tokens for userId: ${userId}`);
 

@@ -16,7 +16,7 @@ const mockBcrypt = bcrypt as jest.Mocked<typeof bcrypt>;
 
 describe('AuthService', () => {
   let service: AuthService;
-  let databaseService: jest.Mocked<DatabaseService>;
+  let _databaseService: jest.Mocked<DatabaseService>;
   let jwtService: jest.Mocked<JwtService>;
 
   // Mock DAL interfaces
@@ -54,7 +54,7 @@ describe('AuthService', () => {
     }).compile();
 
     service = module.get<AuthService>(AuthService);
-    databaseService = module.get(
+    _databaseService = module.get(
       DatabaseService
     ) as jest.Mocked<DatabaseService>;
     jwtService = module.get(JwtService) as jest.Mocked<JwtService>;
@@ -90,7 +90,10 @@ describe('AuthService', () => {
       it('should throw UnauthorizedException when emails array is undefined', async () => {
         const profileWithoutEmail = {
           id: 'google-123',
-          emails: undefined as any,
+          emails: undefined,
+        } as {
+          id: string;
+          emails: Array<{ value: string; verified: boolean }>;
         };
 
         await expect(
@@ -202,7 +205,7 @@ describe('AuthService', () => {
     describe('when Google user and email are both new', () => {
       it('should create new user and Google user with displayName', async () => {
         const mockUserId = 'new-user-123';
-        mockUuidv4.mockReturnValueOnce(mockUserId as any);
+        mockUuidv4.mockReturnValueOnce(mockUserId);
 
         const mockNewUser = {
           userId: mockUserId,
@@ -256,7 +259,7 @@ describe('AuthService', () => {
         };
 
         const mockUserId = 'new-user-456';
-        mockUuidv4.mockReturnValueOnce(mockUserId as any);
+        mockUuidv4.mockReturnValueOnce(mockUserId);
 
         const mockNewUser = {
           userId: mockUserId,
@@ -293,7 +296,7 @@ describe('AuthService', () => {
         };
 
         const mockUserId = 'new-user-789';
-        mockUuidv4.mockReturnValueOnce(mockUserId as any);
+        mockUuidv4.mockReturnValueOnce(mockUserId);
 
         const mockNewUser = {
           userId: mockUserId,
@@ -331,7 +334,7 @@ describe('AuthService', () => {
       const email = 'test@example.com';
       const mockTokenId = 'token-id-123';
 
-      mockUuidv4.mockReturnValueOnce(mockTokenId as any);
+      mockUuidv4.mockReturnValueOnce(mockTokenId);
       jwtService.signAsync
         .mockResolvedValueOnce('mock-access-token')
         .mockResolvedValueOnce('mock-refresh-token');
@@ -390,8 +393,8 @@ describe('AuthService', () => {
       });
 
       jwtService.signAsync
-        .mockReturnValueOnce(accessTokenPromise as any)
-        .mockReturnValueOnce(refreshTokenPromise as any);
+        .mockReturnValueOnce(accessTokenPromise as Promise<string>)
+        .mockReturnValueOnce(refreshTokenPromise as Promise<string>);
 
       const resultPromise = service.generateTokens(userId, email);
 
@@ -507,7 +510,7 @@ describe('AuthService', () => {
           name: 'Test User',
         };
 
-        mockUserDAL.getUserById.mockResolvedValue(mockUser as any);
+        mockUserDAL.getUserById.mockResolvedValue(mockUser);
 
         await expect(
           service.refreshTokens(userId, refreshToken)
@@ -587,7 +590,7 @@ describe('AuthService', () => {
 
         mockUserDAL.getUserById.mockResolvedValue(mockUser);
         mockGoogleUserDAL.getGoogleUserByUserId.mockResolvedValue(
-          mockGoogleUser as any
+          mockGoogleUser
         );
 
         await expect(

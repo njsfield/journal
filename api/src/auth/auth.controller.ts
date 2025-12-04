@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, UseGuards, Req, Res, HttpStatus, Logger } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  UseGuards,
+  Req,
+  Res,
+  Logger,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
@@ -29,11 +38,16 @@ export class AuthController {
       const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:4200';
       const redirectUrl = `${frontendUrl}/auth/callback?access_token=${authResponse.accessToken}&refresh_token=${authResponse.refreshToken}`;
 
-      this.logger.debug(`Redirecting to frontend: ${frontendUrl}/auth/callback`);
+      this.logger.debug(
+        `Redirecting to frontend: ${frontendUrl}/auth/callback`
+      );
 
       return res.redirect(redirectUrl);
     } catch (error) {
-      this.logger.error(`Google OAuth callback error: ${error.message}`, error.stack);
+      this.logger.error(
+        `Google OAuth callback error: ${error.message}`,
+        error.stack
+      );
       const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:4200';
       return res.redirect(`${frontendUrl}/login?error=auth_failed`);
     }
@@ -42,7 +56,7 @@ export class AuthController {
   @Post('refresh')
   async refresh(
     @Body('userId') userId: string,
-    @Body('refreshToken') refreshToken: string,
+    @Body('refreshToken') refreshToken: string
   ): Promise<RefreshResponseDto> {
     this.logger.log('Token refresh request received');
 

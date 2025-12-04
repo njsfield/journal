@@ -45,7 +45,11 @@ export class UserDAL {
     return result.rows;
   }
 
-  async createUser(userData: { userId: string; email: string; name?: string }): Promise<User> {
+  async createUser(userData: {
+    userId: string;
+    email: string;
+    name?: string;
+  }): Promise<User> {
     const result = await this.database.query<User>(
       `INSERT INTO "user" ("userId", "email", "name", "createdAt", "updatedAt")
        VALUES ($1, $2, $3, NOW(), NOW())
@@ -56,9 +60,12 @@ export class UserDAL {
     return result.rows[0];
   }
 
-  async updateUser(userId: string, userData: { email?: string; name?: string }): Promise<User> {
+  async updateUser(
+    userId: string,
+    userData: { email?: string; name?: string }
+  ): Promise<User> {
     const updates: string[] = [];
-    const values: any[] = [];
+    const values: unknown[] = [];
     let paramIndex = 1;
 
     if (userData.email !== undefined) {

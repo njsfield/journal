@@ -26,20 +26,30 @@ export function Home() {
   };
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: '100vh',
-      gap: '2rem'
-    }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '100vh',
+        gap: '2rem',
+      }}
+    >
       <h1>Welcome to Journal</h1>
       {user && (
         <div style={{ textAlign: 'center' }}>
-          <p><strong>Email:</strong> {user.email}</p>
-          {user.name && <p><strong>Name:</strong> {user.name}</p>}
-          <p><strong>User ID:</strong> {user.userId}</p>
+          <p>
+            <strong>Email:</strong> {user.email}
+          </p>
+          {user.name && (
+            <p>
+              <strong>Name:</strong> {user.name}
+            </p>
+          )}
+          <p>
+            <strong>User ID:</strong> {user.userId}
+          </p>
         </div>
       )}
       <button

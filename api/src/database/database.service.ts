@@ -1,5 +1,15 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { Database, DatabaseConfig, UserDAL, GoogleUserDAL } from '@journal/data-access-postgres';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
+import {
+  Database,
+  DatabaseConfig,
+  UserDAL,
+  GoogleUserDAL,
+} from '@journal/data-access-postgres';
 
 @Injectable()
 export class DatabaseService implements OnModuleInit, OnModuleDestroy {
@@ -17,7 +27,9 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       database: process.env.POSTGRES_DB || 'journal',
     };
 
-    this.logger.log(`Connecting to PostgreSQL at ${config.host}:${config.port}/${config.database}`);
+    this.logger.log(
+      `Connecting to PostgreSQL at ${config.host}:${config.port}/${config.database}`
+    );
 
     this.database = new Database(config);
     this.userDAL = new UserDAL(this.database);

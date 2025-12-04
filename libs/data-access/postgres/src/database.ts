@@ -15,7 +15,10 @@ export class Database {
     this.pool = new Pool(config);
   }
 
-  async query<T = any>(text: string, params?: any[]): Promise<QueryResult<T>> {
+  async query<T = unknown>(
+    text: string,
+    params?: unknown[]
+  ): Promise<QueryResult<T>> {
     return this.pool.query<T>(text, params);
   }
 

@@ -3,14 +3,17 @@ import { API_URL } from '../config';
 import { useAuth } from '../contexts/AuthContext';
 import { useRefreshToken } from './useRefreshToken';
 
-interface MutationOptions extends RequestInit {
+interface MutationOptions {
   endpoint: string;
   body?: unknown;
+  method?: string;
+  headers?: Record<string, string>;
 }
 
-export function useAuthenticatedMutation<TData, TVariables extends MutationOptions>(
-  options?: Omit<UseMutationOptions<TData, Error, TVariables>, 'mutationFn'>
-) {
+export function useAuthenticatedMutation<
+  TData,
+  TVariables extends MutationOptions
+>(options?: Omit<UseMutationOptions<TData, Error, TVariables>, 'mutationFn'>) {
   const { accessToken, refreshToken, user } = useAuth();
   const refreshTokenMutation = useRefreshToken();
 
@@ -19,9 +22,9 @@ export function useAuthenticatedMutation<TData, TVariables extends MutationOptio
       const { endpoint, body, ...fetchOptions } = variables;
 
       const makeRequest = async (token: string | null) => {
-        const headers: HeadersInit = {
+        const headers: Record<string, string> = {
           'Content-Type': 'application/json',
-          ...fetchOptions.headers,
+          ...(fetchOptions.headers || {}),
         };
 
         if (token) {
