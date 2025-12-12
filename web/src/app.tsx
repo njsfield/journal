@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { Login } from './pages/Login';
 import { AuthCallback } from './pages/AuthCallback';
 import { Home } from './pages/Home';
+import { CreateJournal } from './pages/CreateJournal';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,6 +29,14 @@ export const App = () => {
               element={
                 <ProtectedRoute>
                   <Home />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/journals/new"
+              element={
+                <ProtectedRoute>
+                  <CreateJournal />
                 </ProtectedRoute>
               }
             />

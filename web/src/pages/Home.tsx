@@ -53,6 +53,21 @@ export function Home() {
         </div>
       )}
       <button
+        onClick={() => navigate('/journals/new')}
+        style={{
+          padding: '12px 24px',
+          fontSize: '16px',
+          cursor: 'pointer',
+          backgroundColor: '#007bff',
+          color: 'white',
+          border: 'none',
+          borderRadius: '4px',
+          marginBottom: '1rem',
+        }}
+      >
+        Create New Journal
+      </button>
+      <button
         onClick={handleLogout}
         style={{
           padding: '12px 24px',
