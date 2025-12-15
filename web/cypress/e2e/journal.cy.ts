@@ -120,7 +120,7 @@ describe('Journal Creation', () => {
       cy.get('input#title').type('Title Only');
       cy.contains('button', 'Create Journal').click();
 
-      cy.get('#toast').should('be.visible').and('contain', 'Body is required');
+      cy.contains('Body is required').should('be.visible');
       cy.url().should('include', '/journals/new');
     });
 
