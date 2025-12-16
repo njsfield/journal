@@ -1,8 +1,8 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
 import { API_URL } from '../config';
 import { Toast } from '../components/Toast';
+import { authFetch } from '../utils/authFetch';
 
 interface Journal {
   journalId: string;
@@ -16,7 +16,6 @@ interface Journal {
 export function EditJournal() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { accessToken } = useAuth();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -38,11 +37,7 @@ export function EditJournal() {
     setError(null);
 
     try {
-      const response = await fetch(`${API_URL}/journals/${journalId}`, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const response = await authFetch(`${API_URL}/journals/${journalId}`);
 
       if (response.status === 404) {
         setError('Journal not found');
@@ -86,11 +81,10 @@ export function EditJournal() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${API_URL}/journals/${id}`, {
+      const response = await authFetch(`${API_URL}/journals/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
           title: title.trim() || undefined,

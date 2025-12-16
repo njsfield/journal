@@ -1,12 +1,11 @@
 import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
 import { API_URL } from '../config';
 import { Toast } from '../components/Toast';
+import { authFetch } from '../utils/authFetch';
 
 export function CreateJournal() {
   const navigate = useNavigate();
-  const { accessToken } = useAuth();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,11 +36,10 @@ export function CreateJournal() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${API_URL}/journals`, {
+      const response = await authFetch(`${API_URL}/journals`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
           title: title.trim() || undefined,

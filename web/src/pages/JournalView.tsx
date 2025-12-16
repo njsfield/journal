@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
 import { API_URL } from '../config';
+import { authFetch } from '../utils/authFetch';
 
 interface Journal {
   journalId: string;
@@ -15,7 +15,6 @@ interface Journal {
 export function JournalView() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { accessToken } = useAuth();
   const [journal, setJournal] = useState<Journal | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -31,11 +30,7 @@ export function JournalView() {
     setError(null);
 
     try {
-      const response = await fetch(`${API_URL}/journals/${journalId}`, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const response = await authFetch(`${API_URL}/journals/${journalId}`);
 
       if (response.status === 404) {
         setError('Journal not found');

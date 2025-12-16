@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
 import { API_URL } from '../config';
+import { authFetch } from '../utils/authFetch';
 
 interface JournalSummary {
   journalId: string;
@@ -20,7 +20,6 @@ interface PaginatedResponse {
 
 export function Journals() {
   const navigate = useNavigate();
-  const { accessToken } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [journals, setJournals] = useState<JournalSummary[]>([]);
   const [pagination, setPagination] = useState({
@@ -43,13 +42,8 @@ export function Journals() {
     setError(null);
 
     try {
-      const response = await fetch(
-        `${API_URL}/journals?page=${page}&pageSize=10`,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
+      const response = await authFetch(
+        `${API_URL}/journals?page=${page}&pageSize=10`
       );
 
       if (!response.ok) {
