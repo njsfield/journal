@@ -59,6 +59,9 @@ Then edit `api/.env.local` and set:
    node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
    ```
 
+3. **OpenAI API Key** (for journal analysis feature)
+   - `OPENAI_API_KEY` - Your OpenAI API key from https://platform.openai.com/api-keys
+
 The `.env` file contains default/placeholder values for version control.
 The `.env.local` file (gitignored) overrides with actual secrets.
 

@@ -9,6 +9,7 @@ import { CreateJournal } from './pages/CreateJournal';
 import { Journals } from './pages/Journals';
 import { JournalView } from './pages/JournalView';
 import { EditJournal } from './pages/EditJournal';
+import { Analysis } from './pages/Analysis';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -64,6 +65,14 @@ export const App = () => {
               element={
                 <ProtectedRoute>
                   <JournalView />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/analysis"
+              element={
+                <ProtectedRoute>
+                  <Analysis />
                 </ProtectedRoute>
               }
             />

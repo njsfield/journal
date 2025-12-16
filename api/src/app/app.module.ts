@@ -6,6 +6,7 @@ import { AppService } from './app.service';
 import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
 import { JournalModule } from '../journal/journal.module';
+import { AnalyticsModule } from '../analytics/analytics.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { JournalModule } from '../journal/journal.module';
     UserModule,
     AuthModule,
     JournalModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

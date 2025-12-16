@@ -81,6 +81,20 @@ export function Home() {
         >
           Create New Journal
         </button>
+        <button
+          onClick={() => navigate('/analysis')}
+          style={{
+            padding: '12px 24px',
+            fontSize: '16px',
+            cursor: 'pointer',
+            backgroundColor: '#6f42c1',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+          }}
+        >
+          View Analysis
+        </button>
       </div>
       <button
         onClick={handleLogout}

@@ -10,6 +10,7 @@ import {
   UserDAL,
   GoogleUserDAL,
   JournalDAL,
+  UserAnalysisDAL,
 } from '@journal/data-access-postgres';
 
 @Injectable()
@@ -19,6 +20,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   public userDAL: UserDAL;
   public googleUserDAL: GoogleUserDAL;
   public journalDAL: JournalDAL;
+  public userAnalysisDAL: UserAnalysisDAL;
 
   async onModuleInit() {
     const config: DatabaseConfig = {
@@ -37,6 +39,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     this.userDAL = new UserDAL(this.database);
     this.googleUserDAL = new GoogleUserDAL(this.database);
     this.journalDAL = new JournalDAL(this.database);
+    this.userAnalysisDAL = new UserAnalysisDAL(this.database);
 
     this.logger.log('Database connection initialized successfully');
   }

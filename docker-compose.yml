@@ -15,6 +15,9 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./api/scripts/init-db.sql:/docker-entrypoint-initdb.d/01-init-db.sql
       - ./api/scripts/seed-db.sql:/docker-entrypoint-initdb.d/02-seed-db.sql
+      - ./api/scripts/add-oauth-fields.sql:/docker-entrypoint-initdb.d/03-add-oauth-fields.sql
+      - ./api/scripts/create-journal-table.sql:/docker-entrypoint-initdb.d/04-create-journal-table.sql
+      - ./api/scripts/create-user-analysis-table.sql:/docker-entrypoint-initdb.d/05-create-user-analysis-table.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
