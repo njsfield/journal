@@ -449,5 +449,68 @@ describe('Journal List Page', () => {
         );
       });
     });
+
+    it('should refresh token and retry request when token expires', () => {
+      cy.login(
+        {
+          userId: 'token-refresh-user',
+          email: 'refresh@example.com',
+          name: 'Refresh Test',
+        },
+        'expired-access-token',
+        'valid-refresh-token'
+      );
+
+      let journalCallCount = 0;
+
+      // Intercept journals request - first call returns 401, second call succeeds
+      cy.intercept('GET', 'http://localhost:3000/journals?page=1&pageSize=10', (req) => {
+        journalCallCount++;
+        if (journalCallCount === 1) {
+          req.reply({
+            statusCode: 401,
+            body: { message: 'JWT token has expired' },
+          });
+        } else {
+          req.reply({
+            statusCode: 200,
+            body: {
+              journals: [
+                {
+                  journalId: 'journal-1',
+                  title: 'Test Journal',
+                  summary: 'Test summary',
+                  createdAt: '2024-01-01T10:00:00Z',
+                },
+              ],
+              page: 1,
+              pageSize: 10,
+              total: 1,
+              totalPages: 1,
+            },
+          });
+        }
+      }).as('getJournals');
+
+      // Mock the refresh token endpoint
+      cy.intercept('POST', 'http://localhost:3000/auth/refresh', {
+        statusCode: 200,
+        body: {
+          accessToken: 'new-access-token',
+          refreshToken: 'new-refresh-token',
+        },
+      }).as('refreshToken');
+
+      cy.visit('/journals');
+
+      // Verify refresh token was called
+      cy.wait('@refreshToken').then((interception) => {
+        expect(interception.request.body.userId).to.equal('token-refresh-user');
+        expect(interception.request.body.refreshToken).to.equal('valid-refresh-token');
+      });
+
+      // Verify the page loaded successfully with the journal
+      cy.contains('Test Journal').should('be.visible');
+    });
   });
 });
