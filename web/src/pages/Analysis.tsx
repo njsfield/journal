@@ -153,7 +153,21 @@ export function Analysis() {
                 borderRadius: '4px',
               }}
             >
-              {isGenerating ? 'Generating...' : 'Generate New Analysis'}
+              {isGenerating ? (
+                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span className="spinner" data-testid="loading-spinner" style={{
+                    width: '16px',
+                    height: '16px',
+                    border: '2px solid #ffffff',
+                    borderTopColor: 'transparent',
+                    borderRadius: '50%',
+                    animation: 'spin 0.8s linear infinite',
+                  }} />
+                  Generating...
+                </span>
+              ) : (
+                'Generate New Analysis'
+              )}
             </button>
             <button
               onClick={() => navigate('/')}
@@ -215,7 +229,21 @@ export function Analysis() {
                 borderRadius: '4px',
               }}
             >
-              {isGenerating ? 'Generating...' : 'Generate Analysis'}
+              {isGenerating ? (
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                  <span className="spinner" data-testid="loading-spinner" style={{
+                    width: '16px',
+                    height: '16px',
+                    border: '2px solid #ffffff',
+                    borderTopColor: 'transparent',
+                    borderRadius: '50%',
+                    animation: 'spin 0.8s linear infinite',
+                  }} />
+                  Generating...
+                </span>
+              ) : (
+                'Generate Analysis'
+              )}
             </button>
           </div>
         )}
