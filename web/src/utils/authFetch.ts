@@ -66,8 +66,14 @@ export async function authFetch(
           const newTokens = await refreshPromise;
 
           // Update localStorage with new tokens
-          localStorage.setItem('accessToken', JSON.stringify(newTokens.accessToken));
-          localStorage.setItem('refreshToken', JSON.stringify(newTokens.refreshToken));
+          localStorage.setItem(
+            'accessToken',
+            JSON.stringify(newTokens.accessToken)
+          );
+          localStorage.setItem(
+            'refreshToken',
+            JSON.stringify(newTokens.refreshToken)
+          );
 
           // Trigger a storage event so AuthContext picks up the changes
           window.dispatchEvent(new Event('storage'));

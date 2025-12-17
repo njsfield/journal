@@ -24,7 +24,9 @@ export class UserAnalysisDAL {
     return result.rows[0];
   }
 
-  async getLatestAnalysisByUserId(userId: string): Promise<UserAnalysis | null> {
+  async getLatestAnalysisByUserId(
+    userId: string
+  ): Promise<UserAnalysis | null> {
     const result = await this.database.query<UserAnalysis>(
       `SELECT "analysisId", "userId", "summary", "createdAt"
        FROM "user_analysis"
@@ -36,7 +38,10 @@ export class UserAnalysisDAL {
     return result.rows[0] || null;
   }
 
-  async getAnalysesByUserId(userId: string, limit = 10): Promise<UserAnalysis[]> {
+  async getAnalysesByUserId(
+    userId: string,
+    limit = 10
+  ): Promise<UserAnalysis[]> {
     const result = await this.database.query<UserAnalysis>(
       `SELECT "analysisId", "userId", "summary", "createdAt"
        FROM "user_analysis"

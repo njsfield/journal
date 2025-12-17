@@ -39,7 +39,9 @@ export class EventProducerService implements OnModuleInit {
     try {
       await this.producer.connect();
       this.logger.log(
-        `Event producer connected to Kafka brokers: ${process.env.KAFKA_BROKERS || 'localhost:9093'}`
+        `Event producer connected to Kafka brokers: ${
+          process.env.KAFKA_BROKERS || 'localhost:9093'
+        }`
       );
     } catch (error) {
       this.logger.error('Failed to connect event producer to Kafka', error);

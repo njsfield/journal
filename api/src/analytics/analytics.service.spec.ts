@@ -50,7 +50,9 @@ describe('AnalyticsService', () => {
     }).compile();
 
     service = module.get<AnalyticsService>(AnalyticsService);
-    databaseService = module.get(DatabaseService) as jest.Mocked<DatabaseService>;
+    databaseService = module.get(
+      DatabaseService
+    ) as jest.Mocked<DatabaseService>;
 
     // Reset all mocks before each test
     jest.clearAllMocks();
@@ -139,7 +141,8 @@ describe('AnalyticsService', () => {
             choices: [
               {
                 message: {
-                  content: 'This is a psychological analysis of your journal entries. You show positive patterns.',
+                  content:
+                    'This is a psychological analysis of your journal entries. You show positive patterns.',
                 },
               },
             ],
@@ -151,18 +154,24 @@ describe('AnalyticsService', () => {
         const mockCreatedAnalysis = {
           analysisId: mockAnalysisId,
           userId: mockUserId,
-          summary: 'This is a psychological analysis of your journal entries. You show positive patterns.',
+          summary:
+            'This is a psychological analysis of your journal entries. You show positive patterns.',
           createdAt: new Date(),
         };
 
-        mockUserAnalysisDAL.createAnalysis.mockResolvedValue(mockCreatedAnalysis);
+        mockUserAnalysisDAL.createAnalysis.mockResolvedValue(
+          mockCreatedAnalysis
+        );
 
         const result = await service.generateAnalysis(mockUserId);
 
-        expect(mockJournalDAL.getJournalsByUserId).toHaveBeenCalledWith(mockUserId, {
-          page: 1,
-          pageSize: 10,
-        });
+        expect(mockJournalDAL.getJournalsByUserId).toHaveBeenCalledWith(
+          mockUserId,
+          {
+            page: 1,
+            pageSize: 10,
+          }
+        );
         expect(mockUserAnalysisDAL.createAnalysis).toHaveBeenCalledWith(
           mockAnalysisId,
           mockUserId,
@@ -213,8 +222,12 @@ describe('AnalyticsService', () => {
         expect(requestBody.temperature).toBe(0.7);
         expect(requestBody.messages).toHaveLength(1);
         expect(requestBody.messages[0].role).toBe('user');
-        expect(requestBody.messages[0].content).toContain('Generate me a psychological analysis');
-        expect(requestBody.messages[0].content).toContain('5-6 paragraphs max length');
+        expect(requestBody.messages[0].content).toContain(
+          'Generate me a psychological analysis'
+        );
+        expect(requestBody.messages[0].content).toContain(
+          '5-6 paragraphs max length'
+        );
       });
 
       it('should format journal entries correctly in prompt', async () => {
@@ -271,10 +284,13 @@ describe('AnalyticsService', () => {
 
         await service.generateAnalysis(mockUserId);
 
-        expect(mockJournalDAL.getJournalsByUserId).toHaveBeenCalledWith(mockUserId, {
-          page: 1,
-          pageSize: 10,
-        });
+        expect(mockJournalDAL.getJournalsByUserId).toHaveBeenCalledWith(
+          mockUserId,
+          {
+            page: 1,
+            pageSize: 10,
+          }
+        );
       });
     });
 
@@ -286,10 +302,13 @@ describe('AnalyticsService', () => {
           'No journal entries found for analysis'
         );
 
-        expect(mockJournalDAL.getJournalsByUserId).toHaveBeenCalledWith(mockUserId, {
-          page: 1,
-          pageSize: 10,
-        });
+        expect(mockJournalDAL.getJournalsByUserId).toHaveBeenCalledWith(
+          mockUserId,
+          {
+            page: 1,
+            pageSize: 10,
+          }
+        );
         expect(global.fetch).not.toHaveBeenCalled();
         expect(mockUserAnalysisDAL.createAnalysis).not.toHaveBeenCalled();
       });
@@ -364,9 +383,13 @@ describe('AnalyticsService', () => {
       it('should throw error when fetch throws network error', async () => {
         mockJournalDAL.getJournalsByUserId.mockResolvedValue(mockJournals);
 
-        (global.fetch as jest.Mock).mockRejectedValue(new Error('Network error'));
+        (global.fetch as jest.Mock).mockRejectedValue(
+          new Error('Network error')
+        );
 
-        await expect(service.generateAnalysis(mockUserId)).rejects.toThrow('Network error');
+        await expect(service.generateAnalysis(mockUserId)).rejects.toThrow(
+          'Network error'
+        );
 
         expect(mockUserAnalysisDAL.createAnalysis).not.toHaveBeenCalled();
       });
@@ -421,7 +444,9 @@ describe('AnalyticsService', () => {
           },
         ];
 
-        mockJournalDAL.getJournalsByUserId.mockResolvedValue(journalsWithEmptyBody);
+        mockJournalDAL.getJournalsByUserId.mockResolvedValue(
+          journalsWithEmptyBody
+        );
         mockUuidv4.mockReturnValue(mockAnalysisId);
 
         const mockOpenAIResponse = {
@@ -457,7 +482,9 @@ describe('AnalyticsService', () => {
           },
         ];
 
-        mockJournalDAL.getJournalsByUserId.mockResolvedValue(journalsWithoutTitle);
+        mockJournalDAL.getJournalsByUserId.mockResolvedValue(
+          journalsWithoutTitle
+        );
         mockUuidv4.mockReturnValue(mockAnalysisId);
 
         const mockOpenAIResponse = {
@@ -535,11 +562,15 @@ describe('AnalyticsService', () => {
         createdAt: new Date(),
       };
 
-      mockUserAnalysisDAL.getLatestAnalysisByUserId.mockResolvedValue(mockAnalysis);
+      mockUserAnalysisDAL.getLatestAnalysisByUserId.mockResolvedValue(
+        mockAnalysis
+      );
 
       const result = await service.getLatestAnalysis(mockUserId);
 
-      expect(mockUserAnalysisDAL.getLatestAnalysisByUserId).toHaveBeenCalledWith(mockUserId);
+      expect(
+        mockUserAnalysisDAL.getLatestAnalysisByUserId
+      ).toHaveBeenCalledWith(mockUserId);
       expect(result).toEqual(mockAnalysis);
     });
 
@@ -560,7 +591,9 @@ describe('AnalyticsService', () => {
         new Error('Database error')
       );
 
-      await expect(service.getLatestAnalysis(mockUserId)).rejects.toThrow('Database error');
+      await expect(service.getLatestAnalysis(mockUserId)).rejects.toThrow(
+        'Database error'
+      );
     });
   });
 });

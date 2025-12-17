@@ -69,7 +69,8 @@ export function Analysis() {
       });
     } catch (err) {
       console.error('Error generating analysis:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Failed to generate analysis';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Failed to generate analysis';
       setError(errorMessage);
       setToast({
         message: errorMessage,
@@ -154,15 +155,21 @@ export function Analysis() {
               }}
             >
               {isGenerating ? (
-                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span className="spinner" data-testid="loading-spinner" style={{
-                    width: '16px',
-                    height: '16px',
-                    border: '2px solid #ffffff',
-                    borderTopColor: 'transparent',
-                    borderRadius: '50%',
-                    animation: 'spin 0.8s linear infinite',
-                  }} />
+                <span
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                >
+                  <span
+                    className="spinner"
+                    data-testid="loading-spinner"
+                    style={{
+                      width: '16px',
+                      height: '16px',
+                      border: '2px solid #ffffff',
+                      borderTopColor: 'transparent',
+                      borderRadius: '50%',
+                      animation: 'spin 0.8s linear infinite',
+                    }}
+                  />
                   Generating...
                 </span>
               ) : (
@@ -214,7 +221,8 @@ export function Analysis() {
               No analysis available yet
             </p>
             <p style={{ marginBottom: '1.5rem', color: '#6c757d' }}>
-              Generate your first psychological analysis based on your recent journal entries
+              Generate your first psychological analysis based on your recent
+              journal entries
             </p>
             <button
               onClick={generateNewAnalysis}
@@ -230,15 +238,26 @@ export function Analysis() {
               }}
             >
               {isGenerating ? (
-                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                  <span className="spinner" data-testid="loading-spinner" style={{
-                    width: '16px',
-                    height: '16px',
-                    border: '2px solid #ffffff',
-                    borderTopColor: 'transparent',
-                    borderRadius: '50%',
-                    animation: 'spin 0.8s linear infinite',
-                  }} />
+                <span
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  <span
+                    className="spinner"
+                    data-testid="loading-spinner"
+                    style={{
+                      width: '16px',
+                      height: '16px',
+                      border: '2px solid #ffffff',
+                      borderTopColor: 'transparent',
+                      borderRadius: '50%',
+                      animation: 'spin 0.8s linear infinite',
+                    }}
+                  />
                   Generating...
                 </span>
               ) : (

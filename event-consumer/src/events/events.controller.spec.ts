@@ -60,7 +60,9 @@ describe('EventsController', () => {
         'user-456',
         'journal-789'
       );
-      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(1);
+      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(
+        1
+      );
     });
 
     it('should log event details when processing', async () => {
@@ -78,7 +80,9 @@ describe('EventsController', () => {
       expect(logSpy).toHaveBeenCalledWith(
         'Processing JOURNAL_CREATED for journal journal-789, user user-456'
       );
-      expect(logSpy).toHaveBeenCalledWith('Successfully processed event event-123');
+      expect(logSpy).toHaveBeenCalledWith(
+        'Successfully processed event event-123'
+      );
     });
   });
 
@@ -93,7 +97,9 @@ describe('EventsController', () => {
       await controller.handleJournalEvent(mockJournalEvent);
 
       // Assert - Should only call service once
-      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(1);
+      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(
+        1
+      );
       expect(logSpy).toHaveBeenCalledWith(
         'Event event-123 already processed, skipping'
       );
@@ -110,7 +116,9 @@ describe('EventsController', () => {
       await controller.handleJournalEvent(event2);
 
       // Assert - Should process both
-      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(2);
+      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(
+        2
+      );
     });
   });
 
@@ -128,7 +136,9 @@ describe('EventsController', () => {
       await controller.handleJournalEvent(updateEvent);
 
       // Assert
-      expect(analyticsService.generateAnalysisForJournal).not.toHaveBeenCalled();
+      expect(
+        analyticsService.generateAnalysisForJournal
+      ).not.toHaveBeenCalled();
       expect(logSpy).toHaveBeenCalledWith(
         'Event type JOURNAL_UPDATED not handled, skipping'
       );
@@ -146,7 +156,9 @@ describe('EventsController', () => {
       await controller.handleJournalEvent(deleteEvent);
 
       // Assert
-      expect(analyticsService.generateAnalysisForJournal).not.toHaveBeenCalled();
+      expect(
+        analyticsService.generateAnalysisForJournal
+      ).not.toHaveBeenCalled();
     });
   });
 
@@ -158,9 +170,9 @@ describe('EventsController', () => {
       const errorSpy = jest.spyOn(controller['logger'], 'error');
 
       // Act & Assert
-      await expect(controller.handleJournalEvent(mockJournalEvent)).rejects.toThrow(
-        'Analytics service failed'
-      );
+      await expect(
+        controller.handleJournalEvent(mockJournalEvent)
+      ).rejects.toThrow('Analytics service failed');
 
       expect(errorSpy).toHaveBeenCalledWith(
         'Error processing journal event: Analytics service failed',
@@ -174,9 +186,9 @@ describe('EventsController', () => {
       analyticsService.generateAnalysisForJournal.mockRejectedValue(dbError);
 
       // Act & Assert
-      await expect(controller.handleJournalEvent(mockJournalEvent)).rejects.toThrow(
-        'Database connection lost'
-      );
+      await expect(
+        controller.handleJournalEvent(mockJournalEvent)
+      ).rejects.toThrow('Database connection lost');
 
       // Verify error is re-thrown for Kafka retry
       expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalled();
@@ -184,13 +196,17 @@ describe('EventsController', () => {
 
     it('should throw error when OpenAI service fails', async () => {
       // Arrange
-      const openAiError = new Error('OpenAI API error: 500 Internal Server Error');
-      analyticsService.generateAnalysisForJournal.mockRejectedValue(openAiError);
+      const openAiError = new Error(
+        'OpenAI API error: 500 Internal Server Error'
+      );
+      analyticsService.generateAnalysisForJournal.mockRejectedValue(
+        openAiError
+      );
 
       // Act & Assert
-      await expect(controller.handleJournalEvent(mockJournalEvent)).rejects.toThrow(
-        'OpenAI API error'
-      );
+      await expect(
+        controller.handleJournalEvent(mockJournalEvent)
+      ).rejects.toThrow('OpenAI API error');
     });
 
     it('should log error details when processing fails', async () => {
@@ -202,8 +218,8 @@ describe('EventsController', () => {
       // Act
       try {
         await controller.handleJournalEvent(mockJournalEvent);
-      } catch (e) {
-        // Expected to throw
+      } catch (err) {
+        console.warn('Caught expected error', err);
       }
 
       // Assert
@@ -216,7 +232,9 @@ describe('EventsController', () => {
     it('should not retry when journal is not found', async () => {
       // Arrange
       const notFoundError = new Error('Journal not found');
-      analyticsService.generateAnalysisForJournal.mockRejectedValue(notFoundError);
+      analyticsService.generateAnalysisForJournal.mockRejectedValue(
+        notFoundError
+      );
       const errorSpy = jest.spyOn(controller['logger'], 'error');
       const logSpy = jest.spyOn(controller['logger'], 'log');
 
@@ -231,13 +249,17 @@ describe('EventsController', () => {
       expect(logSpy).toHaveBeenCalledWith(
         'Processed event event-123 but journal was not found, ignoring'
       );
-      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(1);
+      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(
+        1
+      );
     });
 
     it('should mark event as processed when journal not found to prevent retries', async () => {
       // Arrange
       const notFoundError = new Error('Journal with ID journal-999 not found');
-      analyticsService.generateAnalysisForJournal.mockRejectedValue(notFoundError);
+      analyticsService.generateAnalysisForJournal.mockRejectedValue(
+        notFoundError
+      );
       const event = { ...mockJournalEvent, eventId: 'not-found-event' };
 
       // Act - Process event with journal not found error
@@ -250,13 +272,17 @@ describe('EventsController', () => {
       await controller.handleJournalEvent(event);
 
       // Assert - Service should only be called once (event was marked as processed)
-      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(1);
+      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(
+        1
+      );
     });
 
     it('should not retry when user not found in journal', async () => {
       // Arrange
       const userNotFoundError = new Error('User not found for journal');
-      analyticsService.generateAnalysisForJournal.mockRejectedValue(userNotFoundError);
+      analyticsService.generateAnalysisForJournal.mockRejectedValue(
+        userNotFoundError
+      );
       const logSpy = jest.spyOn(controller['logger'], 'log');
 
       // Act - Should NOT throw
@@ -325,7 +351,9 @@ describe('EventsController', () => {
       ]);
 
       // Assert
-      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(3);
+      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(
+        3
+      );
     });
 
     it('should maintain idempotency with sequential duplicate events', async () => {
@@ -338,7 +366,9 @@ describe('EventsController', () => {
       await controller.handleJournalEvent(mockJournalEvent);
 
       // Assert - Should only process once
-      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(1);
+      expect(analyticsService.generateAnalysisForJournal).toHaveBeenCalledTimes(
+        1
+      );
     });
   });
 });
