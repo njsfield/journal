@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: journal-config
+  namespace: journal
+data:
+  # PostgreSQL Configuration
+  POSTGRES_HOST: "postgres-service"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "journal"
+  POSTGRES_USER: "postgres"
+
+  # Kafka Configuration
+  KAFKA_BROKERS: "kafka-service:9092"
+  KAFKA_CLIENT_ID_API: "journal-api"
+  KAFKA_CLIENT_ID_CONSUMER: "journal-consumer"
+  KAFKA_CONSUMER_GROUP_ID: "journal-analysis-group"
+  KAFKA_TOPIC_JOURNAL_EVENTS: "journal.events"
+
+  # API Configuration
+  PORT: "3000"
+  HOST: "0.0.0.0"
+  FRONTEND_URL: "http://localhost"
+  GOOGLE_CALLBACK_URL: "http://localhost/api/auth/google-redirect"
+
+  # Web Configuration
+  VITE_API_URL: "http://localhost/api"

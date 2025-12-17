@@ -15,10 +15,6 @@ COPY event-consumer ./event-consumer
 # Install dependencies
 RUN yarn install --frozen-lockfile
 
-# Build libs first
-WORKDIR /app/libs/data-access/postgres
-RUN yarn build
-
 # Build consumer
 WORKDIR /app/event-consumer
 RUN yarn build
@@ -28,12 +24,29 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Copy built artifacts
-COPY --from=builder /app/event-consumer/dist ./dist
+# Copy source files and run with ts-node
+COPY --from=builder /app/event-consumer/src ./src
 COPY --from=builder /app/event-consumer/package.json ./
 COPY --from=builder /app/libs ./libs
 COPY --from=builder /app/node_modules ./node_modules
 
+# Create a production tsconfig that doesn't extend from parent
+RUN echo '{ \
+  "compilerOptions": { \
+    "module": "commonjs", \
+    "target": "es2021", \
+    "esModuleInterop": true, \
+    "experimentalDecorators": true, \
+    "emitDecoratorMetadata": true, \
+    "resolveJsonModule": true, \
+    "skipLibCheck": true \
+  }, \
+  "include": ["src/**/*.ts"], \
+  "ts-node": { \
+    "transpileOnly": true \
+  } \
+}' > tsconfig.json
+
 EXPOSE 3001
 
-CMD ["node", "dist/main.js"]
+CMD ["node_modules/.bin/ts-node", "src/main.ts"]
