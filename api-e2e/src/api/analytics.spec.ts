@@ -16,11 +16,11 @@ describe('Analytics API', () => {
       database: process.env.POSTGRES_DB,
     });
 
-    // Create a test user and get auth token
+    // Create a test user
     await pool.query(
-      `INSERT INTO "user" ("userId", "email", "password", "name")
-       VALUES ($1, $2, $3, $4)`,
-      [testUserId, `test-${testUserId}@example.com`, 'password123', 'Test User']
+      `INSERT INTO "user" ("userId")
+       VALUES ($1)`,
+      [testUserId]
     );
 
     // For testing purposes, create a mock JWT token
@@ -142,9 +142,9 @@ describe('Analytics API', () => {
 
       // Create user with no journals
       await pool.query(
-        `INSERT INTO "user" ("userId", "email", "password", "name")
-         VALUES ($1, $2, $3, $4)`,
-        [emptyUserId, `empty-${emptyUserId}@example.com`, 'password', 'Empty User']
+        `INSERT INTO "user" ("userId")
+         VALUES ($1)`,
+        [emptyUserId]
       );
 
       // Verify no journals exist
@@ -166,9 +166,9 @@ describe('Analytics API', () => {
 
       // Create user
       await pool.query(
-        `INSERT INTO "user" ("userId", "email", "password", "name")
-         VALUES ($1, $2, $3, $4)`,
-        [manyJournalsUserId, `many-${manyJournalsUserId}@example.com`, 'password', 'Many Journals User']
+        `INSERT INTO "user" ("userId")
+         VALUES ($1)`,
+        [manyJournalsUserId]
       );
 
       // Create 15 journal entries
@@ -211,9 +211,9 @@ describe('Analytics API', () => {
 
       // Create user
       await pool.query(
-        `INSERT INTO "user" ("userId", "email", "password", "name")
-         VALUES ($1, $2, $3, $4)`,
-        [timestampUserId, `ts-${timestampUserId}@example.com`, 'password', 'Timestamp User']
+        `INSERT INTO "user" ("userId")
+         VALUES ($1)`,
+        [timestampUserId]
       );
 
       // Create a journal
@@ -256,9 +256,9 @@ describe('Analytics API', () => {
 
       // Create user
       await pool.query(
-        `INSERT INTO "user" ("userId", "email", "password", "name")
-         VALUES ($1, $2, $3, $4)`,
-        [cascadeUserId, `cascade-${cascadeUserId}@example.com`, 'password', 'Cascade User']
+        `INSERT INTO "user" ("userId")
+         VALUES ($1)`,
+        [cascadeUserId]
       );
 
       // Create journal

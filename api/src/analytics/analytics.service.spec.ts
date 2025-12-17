@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 // Mock uuid
 jest.mock('uuid');
-const mockUuidv4 = uuidv4 as jest.MockedFunction<typeof uuidv4>;
+const mockUuidv4 = uuidv4 as jest.MockedFunction<() => string>;
 
 // Mock global fetch
 global.fetch = jest.fn();
@@ -33,6 +33,8 @@ describe('AnalyticsService', () => {
   beforeEach(async () => {
     // Reset process.env before each test
     process.env = { ...originalEnv };
+    // Set API key BEFORE creating the service
+    process.env.OPENAI_API_KEY = 'test-api-key';
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -59,13 +61,11 @@ describe('AnalyticsService', () => {
   });
 
   describe('constructor', () => {
-    it('should warn if OPENAI_API_KEY is not set', () => {
-      const loggerWarnSpy = jest.spyOn(AnalyticsService.prototype as any, 'logger');
-
+    it('should create service instance even if OPENAI_API_KEY is not set', async () => {
       // Create a new service instance without API key
       delete process.env.OPENAI_API_KEY;
 
-      const testModule = Test.createTestingModule({
+      const testModule = await Test.createTestingModule({
         providers: [
           AnalyticsService,
           {
@@ -78,9 +78,10 @@ describe('AnalyticsService', () => {
         ],
       }).compile();
 
-      expect(testModule).toBeDefined();
-      // The warning is logged in the constructor
-      // We can't easily test the logger.warn call without more complex mocking
+      const testService = testModule.get<AnalyticsService>(AnalyticsService);
+      expect(testService).toBeDefined();
+      // The service should be created successfully even without API key
+      // (it will log a warning internally)
     });
 
     it('should set openaiApiKey from environment variable', () => {
@@ -212,7 +213,7 @@ describe('AnalyticsService', () => {
         expect(requestBody.temperature).toBe(0.7);
         expect(requestBody.messages).toHaveLength(1);
         expect(requestBody.messages[0].role).toBe('user');
-        expect(requestBody.messages[0].content).toContain('Give me psychological analysis');
+        expect(requestBody.messages[0].content).toContain('Generate me a psychological analysis');
         expect(requestBody.messages[0].content).toContain('5-6 paragraphs max length');
       });
 

@@ -6,7 +6,10 @@
   "scripts": {
     "start": "ts-node-dev --respawn --transpile-only src/main.ts",
     "build": "tsc -p tsconfig.app.json",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage"
   },
   "dependencies": {
     "@journal/data-access-postgres": "*",
@@ -18,7 +21,11 @@
     "rxjs": "*"
   },
   "devDependencies": {
+    "@nestjs/testing": "*",
+    "@types/jest": "*",
     "@types/node": "*",
+    "jest": "*",
+    "ts-jest": "*",
     "ts-node": "*",
     "ts-node-dev": "*",
     "typescript": "*"

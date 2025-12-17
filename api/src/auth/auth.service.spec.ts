@@ -8,7 +8,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 // Mock uuid
 jest.mock('uuid');
-const mockUuidv4 = uuidv4 as jest.MockedFunction<typeof uuidv4>;
+const mockUuidv4 = uuidv4 as jest.MockedFunction<() => string>;
 
 // Mock bcrypt
 jest.mock('bcrypt');

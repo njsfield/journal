@@ -31,17 +31,13 @@ export class EventsController {
 
       // Check idempotency
       if (this.processedEvents.has(event.eventId)) {
-        this.logger.log(
-          `Event ${event.eventId} already processed, skipping`
-        );
+        this.logger.log(`Event ${event.eventId} already processed, skipping`);
         return;
       }
 
       // Filter for JOURNAL_CREATED events
       if (event.eventType !== 'JOURNAL_CREATED') {
-        this.logger.log(
-          `Event type ${event.eventType} not handled, skipping`
-        );
+        this.logger.log(`Event type ${event.eventType} not handled, skipping`);
         return;
       }
 
@@ -51,10 +47,7 @@ export class EventsController {
         `Processing JOURNAL_CREATED for journal ${journalId}, user ${userId}`
       );
 
-      await this.analyticsService.generateAnalysisForJournal(
-        userId,
-        journalId
-      );
+      await this.analyticsService.generateAnalysisForJournal(userId, journalId);
 
       // Mark as processed
       this.processedEvents.add(event.eventId);
@@ -65,6 +58,15 @@ export class EventsController {
         error.stack
       );
       // Re-throw to trigger Kafka retry
+      // Check if journal not found error - don't retry these
+      if (error.message.includes('not found')) {
+        this.processedEvents.add(event.eventId);
+        this.logger.log(
+          `Processed event ${event.eventId} but journal was not found, ignoring`
+        );
+        return;
+      }
+
       throw error;
     }
   }

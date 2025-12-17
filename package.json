@@ -20,6 +20,7 @@
     "test:web": "yarn workspace web test",
     "test:web:open": "yarn workspace web test:open",
     "start:consumer": "yarn workspace event-consumer start",
+    "test:consumer": "yarn workspace event-consumer test",
     "test:api:e2e": "yarn workspace api-e2e test",
     "build": "yarn build:api && yarn build:web",
     "build:api": "yarn workspace api build",
