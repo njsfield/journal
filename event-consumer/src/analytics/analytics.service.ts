@@ -56,7 +56,7 @@ export class AnalyticsService {
     const journalText = `Title: ${journal.title || 'Untitled'}\n${
       journal.body
     }`;
-    const prompt = `Given this journal entry - ${journalText} - and this previous analysis - ${previousAnalysisText} - generate new up to date psychological analysis for the reader ('you'). Keep it succinct, 3-4 paragraphs max length.`;
+    const prompt = `Factoring in this latest journal entry - ${journalText} - and this previous analysis of journal entries - ${previousAnalysisText} - ${CORE_ANALYSIS_PROMPT}.`;
 
     this.logger.log('Calling OpenAI API for incremental analysis');
     const summary = await this.callOpenAI(prompt);
