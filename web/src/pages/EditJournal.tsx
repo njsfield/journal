@@ -3,6 +3,28 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { API_URL } from '../config';
 import { Toast } from '../components/Toast';
 import { authFetch } from '../utils/authFetch';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+  Textarea,
+  Label,
+  Button,
+  Spinner,
+} from '../ui';
+import {
+  editJournalContainer,
+  loadingContainer,
+  errorContainer,
+  errorText,
+  form,
+  formField,
+  characterCount,
+  buttonGroup,
+} from './editJournal.css';
 
 interface Journal {
   journalId: string;
@@ -118,14 +140,8 @@ export function EditJournal() {
 
   if (isLoading) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100vh',
-        }}
-      >
+      <div className={loadingContainer}>
+        <Spinner data-testid="loading-spinner" />
         <p>Loading journal...</p>
       </div>
     );
@@ -133,46 +149,22 @@ export function EditJournal() {
 
   if (error) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh',
-          gap: '1rem',
-        }}
-      >
-        <p style={{ color: '#dc3545' }}>Error: {error}</p>
-        <button
+      <div className={errorContainer}>
+        <p className={errorText} data-testid="error-message">
+          Error: {error}
+        </p>
+        <Button
           onClick={() => navigate('/journals')}
-          style={{
-            padding: '8px 16px',
-            fontSize: '14px',
-            cursor: 'pointer',
-            backgroundColor: '#007bff',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-          }}
+          data-testid="back-to-journals-button"
         >
           Back to Journals
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100vh',
-        padding: '2rem',
-      }}
-    >
+    <div className={editJournalContainer}>
       {toast && (
         <Toast
           message={toast.message}
@@ -181,118 +173,67 @@ export function EditJournal() {
         />
       )}
 
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '600px',
-        }}
-      >
-        <h1 style={{ marginBottom: '2rem', textAlign: 'center' }}>
-          Edit Journal Entry
-        </h1>
+      <Card style={{ maxWidth: '600px', width: '100%' }}>
+        <CardHeader>
+          <CardTitle data-testid="edit-journal-title">
+            Edit Journal Entry
+          </CardTitle>
+          <CardDescription>Update your thoughts and experiences</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className={form}>
+            <div className={formField}>
+              <Label htmlFor="title">Title (Optional)</Label>
+              <Input
+                id="title"
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={50}
+                placeholder="Enter a title (max 50 characters)"
+                disabled={isSubmitting}
+                data-testid="journal-title-input"
+              />
+              <small className={characterCount}>
+                {title.length}/50 characters
+              </small>
+            </div>
 
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label
-              htmlFor="title"
-              style={{
-                display: 'block',
-                marginBottom: '0.5rem',
-                fontWeight: 'bold',
-              }}
-            >
-              Title (Optional)
-            </label>
-            <input
-              id="title"
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              maxLength={50}
-              placeholder="Enter a title (max 50 characters)"
-              style={{
-                width: '100%',
-                padding: '12px',
-                fontSize: '16px',
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-                boxSizing: 'border-box',
-              }}
-              disabled={isSubmitting}
-            />
-            <small style={{ color: '#666', marginTop: '0.25rem' }}>
-              {title.length}/50 characters
-            </small>
-          </div>
+            <div className={formField}>
+              <Label htmlFor="body">Body *</Label>
+              <Textarea
+                id="body"
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder="Write your journal entry here..."
+                required
+                rows={10}
+                disabled={isSubmitting}
+                data-testid="journal-body-input"
+              />
+            </div>
 
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label
-              htmlFor="body"
-              style={{
-                display: 'block',
-                marginBottom: '0.5rem',
-                fontWeight: 'bold',
-              }}
-            >
-              Body *
-            </label>
-            <textarea
-              id="body"
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="Write your journal entry here..."
-              required
-              rows={10}
-              style={{
-                width: '100%',
-                padding: '12px',
-                fontSize: '16px',
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-                boxSizing: 'border-box',
-                resize: 'vertical',
-              }}
-              disabled={isSubmitting}
-            />
-          </div>
-
-          <div
-            style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}
-          >
-            <button
-              type="button"
-              onClick={() => navigate(`/journals/${id}`)}
-              style={{
-                padding: '12px 24px',
-                fontSize: '16px',
-                cursor: 'pointer',
-                backgroundColor: '#6c757d',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-              }}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              style={{
-                padding: '12px 24px',
-                fontSize: '16px',
-                cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                backgroundColor: isSubmitting ? '#6c757d' : '#007bff',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-              }}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Saving...' : 'Save Changes'}
-            </button>
-          </div>
-        </form>
-      </div>
+            <div className={buttonGroup}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => navigate(`/journals/${id}`)}
+                disabled={isSubmitting}
+                data-testid="cancel-button"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                data-testid="submit-button"
+              >
+                {isSubmitting ? 'Saving...' : 'Save Changes'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

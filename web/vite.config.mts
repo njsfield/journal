@@ -1,6 +1,7 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
@@ -19,6 +20,7 @@ export default defineConfig(() => ({
         plugins: [['babel-plugin-react-compiler', {}]],
       },
     }),
+    vanillaExtractPlugin(),
   ],
   // Uncomment this if you are using workers.
   // worker: {

@@ -4,22 +4,16 @@ describe('Journal Creation', () => {
   });
 
   describe('Navigation', () => {
-    it('should show "Create New Journal" button on home page when authenticated', () => {
+    it('should navigate to journal creation page from nav menu', () => {
       cy.login();
-      cy.contains('button', 'Create New Journal').should('be.visible');
-    });
-
-    it('should navigate to journal creation page when button is clicked', () => {
-      cy.login();
-      cy.contains('button', 'Create New Journal').click();
+      cy.get('[data-testid="nav-create"]').click();
       cy.url().should('include', '/journals/new');
-      cy.contains('h1', 'Create New Journal Entry').should('be.visible');
+      cy.get('[data-testid="create-journal-title"]').should('be.visible');
     });
 
-    it('should not show create journal button when not authenticated', () => {
-      cy.visit('/');
+    it('should not allow access when not authenticated', () => {
+      cy.visit('/journals/new');
       cy.url().should('include', '/login');
-      cy.contains('button', 'Create New Journal').should('not.exist');
     });
   });
 
@@ -31,26 +25,26 @@ describe('Journal Creation', () => {
 
     it('should display all form elements', () => {
       cy.get('label[for="title"]').should('contain', 'Title (Optional)');
-      cy.get('input#title').should('be.visible');
+      cy.get('[data-testid="journal-title-input"]').should('be.visible');
       cy.get('label[for="body"]').should('contain', 'Body');
-      cy.get('textarea#body').should('be.visible');
-      cy.contains('button', 'Cancel').should('be.visible');
-      cy.contains('button', 'Create Journal').should('be.visible');
+      cy.get('[data-testid="journal-body-input"]').should('be.visible');
+      cy.get('[data-testid="cancel-button"]').should('be.visible');
+      cy.get('[data-testid="submit-button"]').should('be.visible');
     });
 
     it('should show character count for title', () => {
-      cy.get('input#title').type('Test Title');
+      cy.get('[data-testid="journal-title-input"]').type('Test Title');
       cy.contains('10/50 characters').should('be.visible');
     });
 
     it('should enforce 50 character limit on title', () => {
       const longTitle = 'a'.repeat(60);
-      cy.get('input#title').type(longTitle);
-      cy.get('input#title').should('have.value', 'a'.repeat(50));
+      cy.get('[data-testid="journal-title-input"]').type(longTitle);
+      cy.get('[data-testid="journal-title-input"]').should('have.value', 'a'.repeat(50));
     });
 
     it('should mark body as required', () => {
-      cy.get('textarea#body').should('have.attr', 'required');
+      cy.get('[data-testid="journal-body-input"]').should('have.attr', 'required');
     });
   });
 
@@ -73,9 +67,9 @@ describe('Journal Creation', () => {
         },
       }).as('createJournal');
 
-      cy.get('input#title').type('My Test Journal');
-      cy.get('textarea#body').type('This is the body of my test journal.');
-      cy.contains('button', 'Create Journal').click();
+      cy.get('[data-testid="journal-title-input"]').type('My Test Journal');
+      cy.get('[data-testid="journal-body-input"]').type('This is the body of my test journal.');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@createJournal').then((interception) => {
         expect(interception.request.body).to.deep.equal({
@@ -87,7 +81,7 @@ describe('Journal Creation', () => {
         );
       });
 
-      cy.contains('Journal created successfully!').should('be.visible');
+      cy.get('[data-testid="toast"]').should('contain', 'Journal created successfully!');
       cy.url().should('eq', Cypress.config().baseUrl + '/');
     });
 
@@ -104,8 +98,8 @@ describe('Journal Creation', () => {
         },
       }).as('createJournal');
 
-      cy.get('textarea#body').type('This is a journal entry without a title.');
-      cy.contains('button', 'Create Journal').click();
+      cy.get('[data-testid="journal-body-input"]').type('This is a journal entry without a title.');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@createJournal').then((interception) => {
         expect(interception.request.body).to.deep.equal({
@@ -113,14 +107,14 @@ describe('Journal Creation', () => {
         });
       });
 
-      cy.contains('Journal created successfully!').should('be.visible');
+      cy.get('[data-testid="toast"]').should('contain', 'Journal created successfully!');
     });
 
     it('should show error when body is empty', () => {
-      cy.get('input#title').type('Title Only');
-      cy.contains('button', 'Create Journal').click();
+      cy.get('[data-testid="journal-title-input"]').type('Title Only');
+      cy.get('[data-testid="submit-button"]').click();
 
-      cy.contains('Body is required').should('be.visible');
+      cy.get('[data-testid="toast"]').should('contain', 'Body is required');
       cy.url().should('include', '/journals/new');
     });
 
@@ -132,11 +126,11 @@ describe('Journal Creation', () => {
         },
       }).as('createJournalError');
 
-      cy.get('textarea#body').type('Test body');
-      cy.contains('button', 'Create Journal').click();
+      cy.get('[data-testid="journal-body-input"]').type('Test body');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@createJournalError');
-      cy.contains('Internal server error').should('be.visible');
+      cy.get('[data-testid="toast"]').should('contain', 'Internal server error');
       cy.url().should('include', '/journals/new');
     });
 
@@ -153,9 +147,9 @@ describe('Journal Creation', () => {
         },
       }).as('createJournal');
 
-      cy.get('input#title').type('  Trimmed Title  ');
-      cy.get('textarea#body').type('  Trimmed body  ');
-      cy.contains('button', 'Create Journal').click();
+      cy.get('[data-testid="journal-title-input"]').type('  Trimmed Title  ');
+      cy.get('[data-testid="journal-body-input"]').type('  Trimmed body  ');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@createJournal').then((interception) => {
         expect(interception.request.body.title).to.equal('Trimmed Title');
@@ -175,8 +169,8 @@ describe('Journal Creation', () => {
         },
       }).as('createJournal');
 
-      cy.get('textarea#body').type('Body without title');
-      cy.contains('button', 'Create Journal').click();
+      cy.get('[data-testid="journal-body-input"]').type('Body without title');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@createJournal').then((interception) => {
         expect(interception.request.body).to.not.have.property('title');
@@ -191,9 +185,9 @@ describe('Journal Creation', () => {
     });
 
     it('should navigate back to home page when cancel is clicked', () => {
-      cy.get('input#title').type('Test Title');
-      cy.get('textarea#body').type('Test body');
-      cy.contains('button', 'Cancel').click();
+      cy.get('[data-testid="journal-title-input"]').type('Test Title');
+      cy.get('[data-testid="journal-body-input"]').type('Test body');
+      cy.get('[data-testid="cancel-button"]').click();
 
       cy.url().should('eq', Cypress.config().baseUrl + '/');
     });
@@ -217,20 +211,20 @@ describe('Journal Creation', () => {
         },
       }).as('createJournal');
 
-      cy.get('textarea#body').type('Test body');
-      cy.contains('button', 'Create Journal').click();
+      cy.get('[data-testid="journal-body-input"]').type('Test body');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@createJournal');
-      cy.contains('Journal created successfully!').should('be.visible');
+      cy.get('[data-testid="toast"]').should('contain', 'Journal created successfully!');
     });
 
     it('should allow manual close of toast', () => {
-      cy.get('textarea#body').type('   ');
-      cy.contains('button', 'Create Journal').click();
+      cy.get('[data-testid="journal-body-input"]').type('   ');
+      cy.get('[data-testid="submit-button"]').click();
 
-      cy.contains('Body is required').should('be.visible');
-      cy.get('button[aria-label="Close"]').click();
-      cy.contains('Body is required').should('not.exist');
+      cy.get('[data-testid="toast"]').should('contain', 'Body is required');
+      cy.get('[data-testid="toast-close"]').click();
+      cy.get('[data-testid="toast"]').should('not.exist');
     });
   });
 
@@ -255,8 +249,8 @@ describe('Journal Creation', () => {
 
       cy.intercept('POST', '**/journals').as('createJournal');
 
-      cy.get('textarea#body').type('Test body');
-      cy.contains('button', 'Create Journal').click();
+      cy.get('[data-testid="journal-body-input"]').type('Test body');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@createJournal').then((interception) => {
         expect(interception.request.headers.authorization).to.equal(
@@ -311,8 +305,8 @@ describe('Journal Creation', () => {
         },
       }).as('refreshToken');
 
-      cy.get('textarea#body').type('Testing token refresh on create');
-      cy.contains('button', 'Create Journal').click();
+      cy.get('[data-testid="journal-body-input"]').type('Testing token refresh on create');
+      cy.get('[data-testid="submit-button"]').click();
 
       // Verify refresh token was called
       cy.wait('@refreshToken').then((interception) => {
@@ -321,7 +315,7 @@ describe('Journal Creation', () => {
       });
 
       // Verify the journal was created successfully
-      cy.contains('Journal created successfully!').should('be.visible');
+      cy.get('[data-testid="toast"]').should('contain', 'Journal created successfully!');
     });
   });
 });

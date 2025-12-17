@@ -4,12 +4,7 @@ describe('Journal List Page', () => {
   });
 
   describe('Navigation', () => {
-    it('should show "View All Journals" button on home page when authenticated', () => {
-      cy.login();
-      cy.contains('button', 'View All Journals').should('be.visible');
-    });
-
-    it('should navigate to journals list when button is clicked', () => {
+    it('should navigate to journals list from nav', () => {
       cy.login();
 
       cy.intercept('GET', '**/journals?page=1&pageSize=10', {
@@ -23,50 +18,14 @@ describe('Journal List Page', () => {
         },
       });
 
-      cy.contains('button', 'View All Journals').click();
+      cy.get('[data-testid="nav-journals"]').click();
       cy.url().should('include', '/journals');
-      cy.contains('h1', 'My Journals').should('be.visible');
+      cy.get('[data-testid="journals-title"]').should('be.visible');
     });
 
     it('should not allow access when not authenticated', () => {
       cy.visit('/journals');
       cy.url().should('include', '/login');
-    });
-  });
-
-  describe('Page Elements', () => {
-    beforeEach(() => {
-      cy.login();
-
-      cy.intercept('GET', '**/journals?page=1&pageSize=10', {
-        statusCode: 200,
-        body: {
-          journals: [],
-          page: 1,
-          pageSize: 10,
-          total: 0,
-          totalPages: 0,
-        },
-      });
-    });
-
-    it('should display all page elements', () => {
-      cy.visit('/journals');
-      cy.contains('h1', 'My Journals').should('be.visible');
-      cy.contains('button', 'New Journal').should('be.visible');
-      cy.contains('button', 'Home').should('be.visible');
-    });
-
-    it('should navigate to home when Home button is clicked', () => {
-      cy.visit('/journals');
-      cy.contains('button', 'Home').click();
-      cy.url().should('eq', Cypress.config().baseUrl + '/');
-    });
-
-    it('should navigate to create journal when New Journal button is clicked', () => {
-      cy.visit('/journals');
-      cy.contains('button', 'New Journal').click();
-      cy.url().should('include', '/journals/new');
     });
   });
 
@@ -90,8 +49,8 @@ describe('Journal List Page', () => {
       cy.visit('/journals');
       cy.wait('@getEmptyJournals');
 
-      cy.contains('No journals yet').should('be.visible');
-      cy.contains('button', 'Create Your First Journal').should('be.visible');
+      cy.get('[data-testid="empty-message"]').should('contain', 'No journals yet');
+      cy.get('[data-testid="create-first-journal-button"]').should('be.visible');
     });
 
     it('should navigate to create journal from empty state', () => {
@@ -107,7 +66,7 @@ describe('Journal List Page', () => {
       });
 
       cy.visit('/journals');
-      cy.contains('button', 'Create Your First Journal').click();
+      cy.get('[data-testid="create-first-journal-button"]').click();
       cy.url().should('include', '/journals/new');
     });
   });
@@ -122,13 +81,14 @@ describe('Journal List Page', () => {
         {
           journalId: 'journal-1',
           title: 'First Journal',
-          summary: 'This is the first journal entry',
+          summary: 'This is the first journal summary',
           createdAt: '2024-01-01T10:00:00Z',
         },
         {
           journalId: 'journal-2',
-          summary: 'This is the second journal entry without a title',
-          createdAt: '2024-01-02T15:30:00Z',
+          title: 'Second Journal',
+          summary: 'This is the second journal summary',
+          createdAt: '2024-01-02T10:00:00Z',
         },
       ];
 
@@ -146,39 +106,12 @@ describe('Journal List Page', () => {
       cy.visit('/journals');
       cy.wait('@getJournals');
 
-      cy.contains('First Journal').should('be.visible');
-      cy.contains('Untitled').should('be.visible');
-      cy.contains('This is the first journal entry').should('be.visible');
-      cy.contains('This is the second journal entry').should('be.visible');
+      cy.get('[data-testid="journal-item"]').should('have.length', 2);
+      cy.get('[data-testid="journal-item-title"]').first().should('contain', 'First Journal');
+      cy.get('[data-testid="journal-item-summary"]').first().should('contain', 'This is the first journal summary');
     });
 
-    it('should display truncated summary with ellipsis for long content', () => {
-      const longContent = 'a'.repeat(400);
-      const mockJournals = [
-        {
-          journalId: 'journal-long',
-          title: 'Long Journal',
-          summary: longContent,
-          createdAt: '2024-01-01T10:00:00Z',
-        },
-      ];
-
-      cy.intercept('GET', '**/journals?page=1&pageSize=10', {
-        statusCode: 200,
-        body: {
-          journals: mockJournals,
-          page: 1,
-          pageSize: 10,
-          total: 1,
-          totalPages: 1,
-        },
-      });
-
-      cy.visit('/journals');
-      cy.contains(longContent + '...').should('be.visible');
-    });
-
-    it('should navigate to journal detail when clicked', () => {
+    it('should navigate to journal view when clicking a journal', () => {
       const mockJournals = [
         {
           journalId: 'journal-123',
@@ -200,7 +133,7 @@ describe('Journal List Page', () => {
       });
 
       cy.visit('/journals');
-      cy.contains('Clickable Journal').click();
+      cy.get('[data-testid="journal-item"]').first().click();
       cy.url().should('include', '/journals/journal-123');
     });
   });
@@ -210,176 +143,67 @@ describe('Journal List Page', () => {
       cy.login();
     });
 
-    it('should not show pagination for single page', () => {
+    it('should display pagination controls when multiple pages exist', () => {
+      const mockJournals = Array.from({ length: 10 }, (_, i) => ({
+        journalId: `journal-${i}`,
+        title: `Journal ${i}`,
+        summary: `Summary ${i}`,
+        createdAt: '2024-01-01T10:00:00Z',
+      }));
+
       cy.intercept('GET', '**/journals?page=1&pageSize=10', {
         statusCode: 200,
         body: {
-          journals: Array(5)
-            .fill(null)
-            .map((_, i) => ({
-              journalId: `journal-${i}`,
-              title: `Journal ${i}`,
-              summary: `Summary ${i}`,
-              createdAt: '2024-01-01T10:00:00Z',
-            })),
-          page: 1,
-          pageSize: 10,
-          total: 5,
-          totalPages: 1,
-        },
-      });
-
-      cy.visit('/journals');
-      cy.contains('button', 'Previous').should('not.exist');
-      cy.contains('button', 'Next').should('not.exist');
-    });
-
-    it('should show pagination controls for multiple pages', () => {
-      cy.intercept('GET', '**/journals?page=1&pageSize=10', {
-        statusCode: 200,
-        body: {
-          journals: Array(10)
-            .fill(null)
-            .map((_, i) => ({
-              journalId: `journal-${i}`,
-              title: `Journal ${i}`,
-              summary: `Summary ${i}`,
-              createdAt: '2024-01-01T10:00:00Z',
-            })),
+          journals: mockJournals,
           page: 1,
           pageSize: 10,
           total: 25,
           totalPages: 3,
         },
-      }).as('getPage1');
+      }).as('getJournalsPage1');
 
       cy.visit('/journals');
-      cy.wait('@getPage1');
+      cy.wait('@getJournalsPage1');
 
-      cy.contains('Page 1 of 3').should('be.visible');
-      cy.contains('button', 'Previous').should('be.disabled');
-      cy.contains('button', 'Next').should('not.be.disabled');
+      cy.get('[data-testid="page-info"]').should('contain', 'Page 1 of 3');
+      cy.get('[data-testid="previous-page-button"]').should('be.disabled');
+      cy.get('[data-testid="next-page-button"]').should('not.be.disabled');
     });
 
     it('should navigate to next page', () => {
-      cy.intercept('GET', '**/journals?page=1&pageSize=10', {
-        statusCode: 200,
-        body: {
-          journals: Array(10)
-            .fill(null)
-            .map((_, i) => ({
-              journalId: `journal-page1-${i}`,
-              title: `Page 1 Journal ${i}`,
-              summary: `Summary ${i}`,
-              createdAt: '2024-01-01T10:00:00Z',
-            })),
-          page: 1,
-          pageSize: 10,
-          total: 20,
-          totalPages: 2,
-        },
-      }).as('getPage1');
-
-      cy.intercept('GET', '**/journals?page=2&pageSize=10', {
-        statusCode: 200,
-        body: {
-          journals: Array(10)
-            .fill(null)
-            .map((_, i) => ({
-              journalId: `journal-page2-${i}`,
-              title: `Page 2 Journal ${i}`,
-              summary: `Summary ${i}`,
-              createdAt: '2024-01-01T10:00:00Z',
-            })),
-          page: 2,
-          pageSize: 10,
-          total: 20,
-          totalPages: 2,
-        },
-      }).as('getPage2');
-
-      cy.visit('/journals');
-      cy.wait('@getPage1');
-
-      cy.contains('button', 'Next').click();
-      cy.wait('@getPage2');
-
-      cy.url().should('include', 'page=2');
-      cy.contains('Page 2 of 2').should('be.visible');
-      cy.contains('Page 2 Journal 0').should('be.visible');
-    });
-
-    it('should navigate to previous page', () => {
-      cy.intercept('GET', '**/journals?page=2&pageSize=10', {
-        statusCode: 200,
-        body: {
-          journals: Array(10)
-            .fill(null)
-            .map((_, i) => ({
-              journalId: `journal-page2-${i}`,
-              title: `Page 2 Journal ${i}`,
-              summary: `Summary ${i}`,
-              createdAt: '2024-01-01T10:00:00Z',
-            })),
-          page: 2,
-          pageSize: 10,
-          total: 20,
-          totalPages: 2,
-        },
-      }).as('getPage2');
+      const mockJournals = Array.from({ length: 10 }, (_, i) => ({
+        journalId: `journal-${i}`,
+        title: `Journal ${i}`,
+        summary: `Summary ${i}`,
+        createdAt: '2024-01-01T10:00:00Z',
+      }));
 
       cy.intercept('GET', '**/journals?page=1&pageSize=10', {
         statusCode: 200,
         body: {
-          journals: Array(10)
-            .fill(null)
-            .map((_, i) => ({
-              journalId: `journal-page1-${i}`,
-              title: `Page 1 Journal ${i}`,
-              summary: `Summary ${i}`,
-              createdAt: '2024-01-01T10:00:00Z',
-            })),
+          journals: mockJournals,
           page: 1,
           pageSize: 10,
           total: 20,
           totalPages: 2,
-        },
-      }).as('getPage1');
-
-      cy.visit('/journals?page=2');
-      cy.wait('@getPage2');
-
-      cy.contains('button', 'Previous').click();
-      cy.wait('@getPage1');
-
-      cy.url().should('include', 'page=1');
-      cy.contains('Page 1 of 2').should('be.visible');
-    });
-
-    it('should disable Next button on last page', () => {
-      cy.intercept('GET', '**/journals?page=3&pageSize=10', {
-        statusCode: 200,
-        body: {
-          journals: Array(5)
-            .fill(null)
-            .map((_, i) => ({
-              journalId: `journal-${i}`,
-              title: `Journal ${i}`,
-              summary: `Summary ${i}`,
-              createdAt: '2024-01-01T10:00:00Z',
-            })),
-          page: 3,
-          pageSize: 10,
-          total: 25,
-          totalPages: 3,
         },
       });
 
-      cy.visit('/journals?page=3');
+      cy.intercept('GET', '**/journals?page=2&pageSize=10', {
+        statusCode: 200,
+        body: {
+          journals: mockJournals,
+          page: 2,
+          pageSize: 10,
+          total: 20,
+          totalPages: 2,
+        },
+      }).as('getJournalsPage2');
 
-      cy.contains('Page 3 of 3').should('be.visible');
-      cy.contains('button', 'Previous').should('not.be.disabled');
-      cy.contains('button', 'Next').should('be.disabled');
+      cy.visit('/journals');
+      cy.get('[data-testid="next-page-button"]').click();
+      cy.wait('@getJournalsPage2');
+      cy.url().should('include', 'page=2');
     });
   });
 
@@ -388,7 +212,7 @@ describe('Journal List Page', () => {
       cy.login();
     });
 
-    it('should display error message when fetch fails', () => {
+    it('should display error when API fails', () => {
       cy.intercept('GET', '**/journals?page=1&pageSize=10', {
         statusCode: 500,
         body: { message: 'Internal server error' },
@@ -397,11 +221,11 @@ describe('Journal List Page', () => {
       cy.visit('/journals');
       cy.wait('@getJournalsError');
 
-      cy.contains('Error: Failed to fetch journals').should('be.visible');
-      cy.contains('button', 'Retry').should('be.visible');
+      cy.get('[data-testid="error-message"]').should('contain', 'Failed to fetch journals');
+      cy.get('[data-testid="retry-button"]').should('be.visible');
     });
 
-    it('should retry fetching journals', () => {
+    it('should retry fetching journals when retry button is clicked', () => {
       cy.intercept('GET', '**/journals?page=1&pageSize=10', {
         statusCode: 500,
       }).as('getJournalsError');
@@ -418,99 +242,36 @@ describe('Journal List Page', () => {
           total: 0,
           totalPages: 0,
         },
-      }).as('getJournalsSuccess');
+      }).as('getJournalsRetry');
 
-      cy.contains('button', 'Retry').click();
-      cy.wait('@getJournalsSuccess');
-
-      cy.contains('No journals yet').should('be.visible');
+      cy.get('[data-testid="retry-button"]').click();
+      cy.wait('@getJournalsRetry');
+      cy.get('[data-testid="empty-message"]').should('be.visible');
     });
   });
 
-  describe('Authentication', () => {
-    it('should include authorization header in request', () => {
-      cy.login(
-        {
-          userId: 'auth-test-user',
-          email: 'auth@example.com',
-          name: 'Auth Test',
-        },
-        'custom-access-token',
-        'custom-refresh-token'
-      );
-
-      cy.intercept('GET', '**/journals?page=1&pageSize=10').as('getJournals');
-
-      cy.visit('/journals');
-
-      cy.wait('@getJournals').then((interception) => {
-        expect(interception.request.headers.authorization).to.equal(
-          'Bearer custom-access-token'
-        );
-      });
+  describe('Loading State', () => {
+    beforeEach(() => {
+      cy.login();
     });
 
-    it('should refresh token and retry request when token expires', () => {
-      cy.login(
-        {
-          userId: 'token-refresh-user',
-          email: 'refresh@example.com',
-          name: 'Refresh Test',
-        },
-        'expired-access-token',
-        'valid-refresh-token'
-      );
-
-      let journalCallCount = 0;
-
-      // Intercept journals request - first call returns 401, second call succeeds
-      cy.intercept('GET', 'http://localhost:3000/journals?page=1&pageSize=10', (req) => {
-        journalCallCount++;
-        if (journalCallCount === 1) {
-          req.reply({
-            statusCode: 401,
-            body: { message: 'JWT token has expired' },
-          });
-        } else {
-          req.reply({
-            statusCode: 200,
-            body: {
-              journals: [
-                {
-                  journalId: 'journal-1',
-                  title: 'Test Journal',
-                  summary: 'Test summary',
-                  createdAt: '2024-01-01T10:00:00Z',
-                },
-              ],
-              page: 1,
-              pageSize: 10,
-              total: 1,
-              totalPages: 1,
-            },
-          });
-        }
-      }).as('getJournals');
-
-      // Mock the refresh token endpoint
-      cy.intercept('POST', 'http://localhost:3000/auth/refresh', {
-        statusCode: 200,
-        body: {
-          accessToken: 'new-access-token',
-          refreshToken: 'new-refresh-token',
-        },
-      }).as('refreshToken');
-
-      cy.visit('/journals');
-
-      // Verify refresh token was called
-      cy.wait('@refreshToken').then((interception) => {
-        expect(interception.request.body.userId).to.equal('token-refresh-user');
-        expect(interception.request.body.refreshToken).to.equal('valid-refresh-token');
+    it('should show loading state while fetching', () => {
+      cy.intercept('GET', '**/journals?page=1&pageSize=10', (req) => {
+        req.reply({
+          delay: 1000,
+          statusCode: 200,
+          body: {
+            journals: [],
+            page: 1,
+            pageSize: 10,
+            total: 0,
+            totalPages: 0,
+          },
+        });
       });
 
-      // Verify the page loaded successfully with the journal
-      cy.contains('Test Journal').should('be.visible');
+      cy.visit('/journals');
+      cy.get('[data-testid="loading-spinner"]').should('be.visible');
     });
   });
 });

@@ -21,7 +21,7 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/journal-123');
       cy.wait('@getJournal');
-      cy.contains('button', 'Edit Journal').click();
+      cy.get('[data-testid="edit-journal-button"]').click();
       cy.url().should('include', '/journals/edit/journal-123');
     });
 
@@ -54,8 +54,8 @@ describe('Journal Edit Page', () => {
       cy.visit('/journals/edit/journal-123');
       cy.wait('@getJournal');
 
-      cy.get('input#title').should('have.value', 'Existing Title');
-      cy.get('textarea#body').should('have.value', 'Existing body content');
+      cy.get('[data-testid="journal-title-input"]').should('have.value', 'Existing Title');
+      cy.get('[data-testid="journal-body-input"]').should('have.value', 'Existing body content');
     });
 
     it('should display empty title when journal has no title', () => {
@@ -75,8 +75,8 @@ describe('Journal Edit Page', () => {
       cy.visit('/journals/edit/journal-456');
       cy.wait('@getJournal');
 
-      cy.get('input#title').should('have.value', '');
-      cy.get('textarea#body').should('have.value', 'Body without title');
+      cy.get('[data-testid="journal-title-input"]').should('have.value', '');
+      cy.get('[data-testid="journal-body-input"]').should('have.value', 'Body without title');
     });
 
     it('should show character count for title', () => {
@@ -95,7 +95,7 @@ describe('Journal Edit Page', () => {
       cy.visit('/journals/edit/journal-123');
       cy.wait('@getJournal');
 
-      cy.get('input#title').clear().type('New Title');
+      cy.get('[data-testid="journal-title-input"]').clear().type('New Title');
       cy.contains('9/50 characters').should('be.visible');
     });
 
@@ -116,8 +116,8 @@ describe('Journal Edit Page', () => {
       cy.wait('@getJournal');
 
       const longTitle = 'a'.repeat(60);
-      cy.get('input#title').clear().type(longTitle);
-      cy.get('input#title').should('have.value', 'a'.repeat(50));
+      cy.get('[data-testid="journal-title-input"]').clear().type(longTitle);
+      cy.get('[data-testid="journal-title-input"]').should('have.value', 'a'.repeat(50));
     });
 
     it('should show Cancel and Save Changes buttons', () => {
@@ -135,8 +135,8 @@ describe('Journal Edit Page', () => {
       cy.visit('/journals/edit/journal-123');
       cy.wait('@getJournal');
 
-      cy.contains('button', 'Cancel').should('be.visible');
-      cy.contains('button', 'Save Changes').should('be.visible');
+      cy.get('[data-testid="cancel-button"]').should('be.visible');
+      cy.get('[data-testid="submit-button"]').should('be.visible');
     });
   });
 
@@ -172,9 +172,9 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/edit/journal-123');
 
-      cy.get('input#title').clear().type('Updated Title');
-      cy.get('textarea#body').clear().type('Updated body content');
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-title-input"]').clear().type('Updated Title');
+      cy.get('[data-testid="journal-body-input"]').clear().type('Updated body content');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@updateJournal').then((interception) => {
         expect(interception.request.body).to.deep.equal({
@@ -217,8 +217,8 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/edit/journal-456');
 
-      cy.get('input#title').clear().type('New Title');
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-title-input"]').clear().type('New Title');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@updateJournal').then((interception) => {
         expect(interception.request.body.title).to.equal('New Title');
@@ -253,8 +253,8 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/edit/journal-789');
 
-      cy.get('textarea#body').clear().type('Updated body');
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-body-input"]').clear().type('Updated body');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@updateJournal').then((interception) => {
         expect(interception.request.body.body).to.equal('Updated body');
@@ -277,8 +277,8 @@ describe('Journal Edit Page', () => {
       cy.visit('/journals/edit/journal-123');
       cy.wait('@getJournal');
 
-      cy.get('textarea#body').invoke('prop', 'required', false).clear();
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-body-input"]').invoke('prop', 'required', false).clear();
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.contains('Body is required').should('be.visible');
       cy.url().should('include', '/journals/edit/journal-123');
@@ -300,8 +300,8 @@ describe('Journal Edit Page', () => {
       cy.wait('@getJournal');
 
       const longTitle = 'a'.repeat(51);
-      cy.get('input#title').invoke('removeAttr', 'maxLength').clear().type(longTitle);
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-title-input"]').invoke('removeAttr', 'maxLength').clear().type(longTitle);
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.contains('Title must be at most 50 characters').should('be.visible');
     });
@@ -325,8 +325,8 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/edit/journal-error');
 
-      cy.get('textarea#body').clear().type('New body');
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-body-input"]').clear().type('New body');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@updateError');
       cy.contains('Internal server error').should('be.visible');
@@ -361,13 +361,13 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/edit/journal-slow');
 
-      cy.get('textarea#body').clear().type('Updated');
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-body-input"]').clear().type('Updated');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.contains('button', 'Saving...').should('be.visible');
-      cy.get('input#title').should('be.disabled');
-      cy.get('textarea#body').should('be.disabled');
-      cy.contains('button', 'Cancel').should('be.disabled');
+      cy.get('[data-testid="journal-title-input"]').should('be.disabled');
+      cy.get('[data-testid="journal-body-input"]').should('be.disabled');
+      cy.get('[data-testid="cancel-button"]').should('be.disabled');
     });
 
     it('should trim whitespace from title and body', () => {
@@ -396,9 +396,9 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/edit/journal-trim');
 
-      cy.get('input#title').clear().type('  Trimmed Title  ');
-      cy.get('textarea#body').clear().type('  Trimmed body  ');
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-title-input"]').clear().type('  Trimmed Title  ');
+      cy.get('[data-testid="journal-body-input"]').clear().type('  Trimmed body  ');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@updateJournal').then((interception) => {
         expect(interception.request.body.title).to.equal('Trimmed Title');
@@ -432,8 +432,8 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/edit/journal-no-title');
 
-      cy.get('input#title').clear();
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-title-input"]').clear();
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@updateJournal').then((interception) => {
         expect(interception.request.body).to.not.have.property('title');
@@ -461,8 +461,8 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/edit/journal-123');
 
-      cy.get('input#title').clear().type('Modified');
-      cy.contains('button', 'Cancel').click();
+      cy.get('[data-testid="journal-title-input"]').clear().type('Modified');
+      cy.get('[data-testid="cancel-button"]').click();
 
       cy.url().should('include', '/journals/journal-123');
       cy.url().should('not.include', '/edit');
@@ -484,7 +484,7 @@ describe('Journal Edit Page', () => {
       cy.wait('@getJournalNotFound');
 
       cy.contains('Error: Journal not found').should('be.visible');
-      cy.contains('button', 'Back to Journals').should('be.visible');
+      cy.get('[data-testid="back-to-journals-button"]').should('be.visible');
     });
 
     it('should navigate back to journals from error state', () => {
@@ -494,7 +494,7 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/edit/journal-error');
 
-      cy.contains('button', 'Back to Journals').click();
+      cy.get('[data-testid="back-to-journals-button"]').click();
       cy.url().should('include', '/journals');
     });
   });
@@ -529,8 +529,8 @@ describe('Journal Edit Page', () => {
 
       cy.visit('/journals/edit/journal-toast');
 
-      cy.get('textarea#body').clear().type('Updated');
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-body-input"]').clear().type('Updated');
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.contains('Journal updated successfully!').should('be.visible');
     });
@@ -550,8 +550,8 @@ describe('Journal Edit Page', () => {
       cy.visit('/journals/edit/journal-123');
       cy.wait('@getJournal');
 
-      cy.get('textarea#body').invoke('prop', 'required', false).clear();
-      cy.contains('button', 'Save Changes').click();
+      cy.get('[data-testid="journal-body-input"]').invoke('prop', 'required', false).clear();
+      cy.get('[data-testid="submit-button"]').click();
 
       cy.contains('Body is required').should('be.visible');
       cy.get('button[aria-label="Close"]').click();
@@ -614,9 +614,9 @@ describe('Journal Edit Page', () => {
       });
 
       // Verify the page loaded successfully with the journal
-      cy.contains('h1', 'Edit Journal Entry').should('be.visible');
-      cy.get('input#title').should('have.value', 'Refresh Test Edit');
-      cy.get('textarea#body').should('have.value', 'Testing token refresh on edit');
+      cy.get('[data-testid="edit-journal-title"]').should('be.visible');
+      cy.get('[data-testid="journal-title-input"]').should('have.value', 'Refresh Test Edit');
+      cy.get('[data-testid="journal-body-input"]').should('have.value', 'Testing token refresh on edit');
     });
   });
 

@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui';
 import { API_URL } from '../config';
+import { loginContainer } from './login.css';
 
 export function Login() {
   const { isAuthenticated } = useAuth();
@@ -18,31 +20,24 @@ export function Login() {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100vh',
-        gap: '2rem',
-      }}
-    >
-      <h1>Journal</h1>
-      <button
-        onClick={handleGoogleLogin}
-        style={{
-          padding: '12px 24px',
-          fontSize: '16px',
-          cursor: 'pointer',
-          backgroundColor: '#4285f4',
-          color: 'white',
-          border: 'none',
-          borderRadius: '4px',
-        }}
-      >
-        Sign in with Google
-      </button>
+    <div className={loginContainer}>
+      <Card style={{ maxWidth: '400px', width: '100%' }}>
+        <CardHeader>
+          <CardTitle data-testid="login-title">Journal</CardTitle>
+          <CardDescription>
+            Sign in with your Google account to continue
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            onClick={handleGoogleLogin}
+            style={{ width: '100%' }}
+            data-testid="google-login-button"
+          >
+            Sign in with Google
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -7,8 +7,8 @@ describe('Authentication', () => {
     it('should redirect unauthenticated users to login page', () => {
       cy.visit('/');
       cy.url().should('include', '/login');
-      cy.contains('h1', 'Journal').should('be.visible');
-      cy.contains('button', 'Sign in with Google').should('be.visible');
+      cy.get('[data-testid="login-title"]').should('be.visible');
+      cy.get('[data-testid="google-login-button"]').should('be.visible');
     });
 
     it('should log in user after successful OAuth callback', () => {
@@ -23,13 +23,11 @@ describe('Authentication', () => {
 
       // Verify user is logged in and sees their information
       cy.url().should('not.include', '/login');
-      cy.contains('h1', 'Welcome to Journal').should('be.visible');
-      cy.contains('test@example.com').should('be.visible');
-      cy.contains('Test User').should('be.visible');
-      cy.contains('test-user-123').should('be.visible');
+      cy.get('[data-testid="welcome-title"]').should('be.visible');
+      cy.get('[data-testid="user-email"]').should('contain', 'test@example.com');
     });
 
-    it('should display user details on home page after login', () => {
+    it('should display user email on home page after login', () => {
       const mockUser = {
         userId: 'test-user-456',
         email: 'another@example.com',
@@ -38,23 +36,21 @@ describe('Authentication', () => {
 
       cy.login(mockUser);
 
-      cy.contains('Email:').parent().should('contain', 'another@example.com');
-      cy.contains('Name:').parent().should('contain', 'Another User');
-      cy.contains('User ID:').parent().should('contain', 'test-user-456');
+      cy.get('[data-testid="user-email"]').should('contain', 'another@example.com');
     });
 
     it('should persist authentication across page reloads', () => {
       cy.login();
 
-      cy.contains('Welcome to Journal').should('be.visible');
+      cy.get('[data-testid="welcome-title"]').should('be.visible');
 
       // Reload the page
       cy.reload();
 
       // Should still be logged in
       cy.url().should('not.include', '/login');
-      cy.contains('Welcome to Journal').should('be.visible');
-      cy.contains('test@example.com').should('be.visible');
+      cy.get('[data-testid="welcome-title"]').should('be.visible');
+      cy.get('[data-testid="user-email"]').should('contain', 'test@example.com');
     });
   });
 
@@ -64,7 +60,7 @@ describe('Authentication', () => {
     });
 
     it('should show logout button when authenticated', () => {
-      cy.contains('button', 'Logout').should('be.visible');
+      cy.get('[data-testid="nav-logout"]').should('be.visible');
     });
 
     it('should logout user and redirect to login page', () => {
@@ -74,7 +70,7 @@ describe('Authentication', () => {
         body: { message: 'Successfully logged out' },
       }).as('logoutRequest');
 
-      cy.contains('button', 'Logout').click();
+      cy.get('[data-testid="nav-logout"]').click();
 
       // Verify logout API was called
       cy.wait('@logoutRequest').its('request.body').should('deep.equal', {
@@ -83,11 +79,11 @@ describe('Authentication', () => {
 
       // Verify redirect to login page
       cy.url().should('include', '/login');
-      cy.contains('Sign in with Google').should('be.visible');
+      cy.get('[data-testid="google-login-button"]').should('be.visible');
     });
 
     it('should clear localStorage on logout', () => {
-      cy.contains('button', 'Logout').click();
+      cy.get('[data-testid="nav-logout"]').click();
 
       // Verify localStorage is cleared
       cy.window().then((win) => {
@@ -104,7 +100,7 @@ describe('Authentication', () => {
         body: { message: 'Successfully logged out' },
       });
 
-      cy.contains('button', 'Logout').click();
+      cy.get('[data-testid="nav-logout"]').click();
       cy.url().should('include', '/login');
 
       // Try to visit home page
@@ -124,7 +120,7 @@ describe('Authentication', () => {
     it('should allow access to protected route when authenticated', () => {
       cy.login();
       cy.url().should('not.include', '/login');
-      cy.contains('Welcome to Journal').should('be.visible');
+      cy.get('[data-testid="welcome-title"]').should('be.visible');
     });
   });
 });

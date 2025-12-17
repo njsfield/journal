@@ -1,7 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { Layout } from './components/Layout';
 import { Login } from './pages/Login';
 import { AuthCallback } from './pages/AuthCallback';
 import { Home } from './pages/Home';
@@ -23,8 +25,9 @@ const queryClient = new QueryClient({
 export const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
+      <ThemeProvider>
+        <AuthProvider>
+          <BrowserRouter>
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
@@ -32,7 +35,9 @@ export const App = () => {
               path="/"
               element={
                 <ProtectedRoute>
-                  <Home />
+                  <Layout>
+                    <Home />
+                  </Layout>
                 </ProtectedRoute>
               }
             />
@@ -40,7 +45,9 @@ export const App = () => {
               path="/journals"
               element={
                 <ProtectedRoute>
-                  <Journals />
+                  <Layout>
+                    <Journals />
+                  </Layout>
                 </ProtectedRoute>
               }
             />
@@ -48,7 +55,9 @@ export const App = () => {
               path="/journals/new"
               element={
                 <ProtectedRoute>
-                  <CreateJournal />
+                  <Layout>
+                    <CreateJournal />
+                  </Layout>
                 </ProtectedRoute>
               }
             />
@@ -56,7 +65,9 @@ export const App = () => {
               path="/journals/edit/:id"
               element={
                 <ProtectedRoute>
-                  <EditJournal />
+                  <Layout>
+                    <EditJournal />
+                  </Layout>
                 </ProtectedRoute>
               }
             />
@@ -64,7 +75,9 @@ export const App = () => {
               path="/journals/:id"
               element={
                 <ProtectedRoute>
-                  <JournalView />
+                  <Layout>
+                    <JournalView />
+                  </Layout>
                 </ProtectedRoute>
               }
             />
@@ -72,14 +85,17 @@ export const App = () => {
               path="/analysis"
               element={
                 <ProtectedRoute>
-                  <Analysis />
+                  <Layout>
+                    <Analysis />
+                  </Layout>
                 </ProtectedRoute>
               }
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
-      </AuthProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 };

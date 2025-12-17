@@ -2,6 +2,30 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { API_URL } from '../config';
 import { authFetch } from '../utils/authFetch';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Button,
+  Spinner,
+} from '../ui';
+import {
+  journalsContainer,
+  loadingContainer,
+  errorContainer,
+  errorText,
+  contentWrapper,
+  header,
+  emptyState,
+  journalsList,
+  journalCard,
+  journalCardHeader,
+  journalDate,
+  journalSummary,
+  pagination as paginationStyles,
+  pageInfo,
+} from './journals.css';
 
 interface JournalSummary {
   journalId: string;
@@ -81,14 +105,8 @@ export function Journals() {
 
   if (isLoading) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100vh',
-        }}
-      >
+      <div className={loadingContainer}>
+        <Spinner data-testid="loading-spinner" />
         <p>Loading journals...</p>
       </div>
     );
@@ -96,216 +114,91 @@ export function Journals() {
 
   if (error) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh',
-          gap: '1rem',
-        }}
-      >
-        <p style={{ color: '#dc3545' }}>Error: {error}</p>
-        <button
-          onClick={() => fetchJournals(currentPage)}
-          style={{
-            padding: '8px 16px',
-            fontSize: '14px',
-            cursor: 'pointer',
-            backgroundColor: '#007bff',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-          }}
-        >
+      <div className={errorContainer}>
+        <p className={errorText} data-testid="error-message">
+          Error: {error}
+        </p>
+        <Button onClick={() => fetchJournals(currentPage)} data-testid="retry-button">
           Retry
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: '100vh',
-        padding: '2rem',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: '800px',
-          width: '100%',
-          margin: '0 auto',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '2rem',
-          }}
-        >
-          <h1>My Journals</h1>
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <button
-              onClick={() => navigate('/journals/new')}
-              style={{
-                padding: '10px 20px',
-                fontSize: '14px',
-                cursor: 'pointer',
-                backgroundColor: '#28a745',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-              }}
-            >
-              New Journal
-            </button>
-            <button
-              onClick={() => navigate('/')}
-              style={{
-                padding: '10px 20px',
-                fontSize: '14px',
-                cursor: 'pointer',
-                backgroundColor: '#6c757d',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-              }}
-            >
-              Home
-            </button>
-          </div>
+    <div className={journalsContainer}>
+      <div className={contentWrapper}>
+        <div className={header}>
+          <h1 data-testid="journals-title">My Journals</h1>
         </div>
 
         {journals.length === 0 ? (
-          <div
-            style={{
-              textAlign: 'center',
-              padding: '3rem',
-              backgroundColor: '#f8f9fa',
-              borderRadius: '8px',
-            }}
-          >
-            <p style={{ marginBottom: '1rem' }}>No journals yet</p>
-            <button
-              onClick={() => navigate('/journals/new')}
-              style={{
-                padding: '10px 20px',
-                fontSize: '14px',
-                cursor: 'pointer',
-                backgroundColor: '#007bff',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-              }}
-            >
-              Create Your First Journal
-            </button>
-          </div>
+          <Card>
+            <CardContent className={emptyState}>
+              <p style={{ marginBottom: '1rem' }} data-testid="empty-message">
+                No journals yet
+              </p>
+              <Button
+                onClick={() => navigate('/journals/new')}
+                data-testid="create-first-journal-button"
+              >
+                Create Your First Journal
+              </Button>
+            </CardContent>
+          </Card>
         ) : (
           <>
-            <div
-              style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
-            >
+            <div className={journalsList}>
               {journals.map((journal) => (
-                <div
+                <Card
                   key={journal.journalId}
+                  className={journalCard}
                   onClick={() => navigate(`/journals/${journal.journalId}`)}
-                  style={{
-                    padding: '1.5rem',
-                    backgroundColor: 'white',
-                    border: '1px solid #dee2e6',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    transition: 'box-shadow 0.2s',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.boxShadow =
-                      '0 4px 6px rgba(0, 0, 0, 0.1)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.boxShadow = 'none';
-                  }}
+                  data-testid="journal-item"
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      marginBottom: '0.5rem',
-                    }}
-                  >
-                    <h3 style={{ margin: 0 }}>{journal.title || 'Untitled'}</h3>
-                    <span style={{ fontSize: '0.875rem', color: '#6c757d' }}>
-                      {formatDate(journal.createdAt)}
-                    </span>
-                  </div>
-                  <p style={{ margin: 0, color: '#495057' }}>
-                    {journal.summary}
-                    {journal.summary.length >= 400 && '...'}
-                  </p>
-                </div>
+                  <CardHeader>
+                    <div className={journalCardHeader}>
+                      <CardTitle data-testid="journal-item-title">
+                        {journal.title || 'Untitled'}
+                      </CardTitle>
+                      <span className={journalDate} data-testid="journal-item-date">
+                        {formatDate(journal.createdAt)}
+                      </span>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className={journalSummary} data-testid="journal-item-summary">
+                      {journal.summary}
+                      {journal.summary.length >= 400 && '...'}
+                    </p>
+                  </CardContent>
+                </Card>
               ))}
             </div>
 
             {pagination.totalPages > 1 && (
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  marginTop: '2rem',
-                }}
-              >
-                <button
+              <div className={paginationStyles}>
+                <Button
                   onClick={() => handlePageChange(pagination.page - 1)}
                   disabled={pagination.page === 1}
-                  style={{
-                    padding: '8px 16px',
-                    fontSize: '14px',
-                    cursor: pagination.page === 1 ? 'not-allowed' : 'pointer',
-                    backgroundColor:
-                      pagination.page === 1 ? '#e9ecef' : '#007bff',
-                    color: pagination.page === 1 ? '#6c757d' : 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                  }}
+                  variant="outline"
+                  size="sm"
+                  data-testid="previous-page-button"
                 >
                   Previous
-                </button>
-                <span>
+                </Button>
+                <span className={pageInfo} data-testid="page-info">
                   Page {pagination.page} of {pagination.totalPages}
                 </span>
-                <button
+                <Button
                   onClick={() => handlePageChange(pagination.page + 1)}
                   disabled={pagination.page === pagination.totalPages}
-                  style={{
-                    padding: '8px 16px',
-                    fontSize: '14px',
-                    cursor:
-                      pagination.page === pagination.totalPages
-                        ? 'not-allowed'
-                        : 'pointer',
-                    backgroundColor:
-                      pagination.page === pagination.totalPages
-                        ? '#e9ecef'
-                        : '#007bff',
-                    color:
-                      pagination.page === pagination.totalPages
-                        ? '#6c757d'
-                        : 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                  }}
+                  variant="outline"
+                  size="sm"
+                  data-testid="next-page-button"
                 >
                   Next
-                </button>
+                </Button>
               </div>
             )}
           </>

@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { cn } from '../utils/cn';
+import * as styles from '../ui/toast.css';
 
 interface ToastProps {
   message: string;
@@ -19,40 +21,23 @@ export function Toast({ message, type, onClose, duration = 3000 }: ToastProps) {
   return (
     <div
       id="toast"
+      data-testid="toast"
       role="alert"
       aria-live="polite"
-      style={{
-        position: 'fixed',
-        left: '50%',
-        transform: 'translate(-50%, 0px)',
-        top: '20px',
-        padding: '16px 24px',
-        borderRadius: '8px',
-        backgroundColor: type === 'success' ? '#28a745' : '#dc3545',
-        color: 'white',
-        boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-        zIndex: 1000,
-        animation: 'slideIn 0.3s ease-out',
-      }}
+      className={cn(
+        styles.toast,
+        type === 'success' ? styles.toastSuccess : styles.toastError
+      )}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <span>{message}</span>
-        <button
-          onClick={onClose}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: 'white',
-            cursor: 'pointer',
-            fontSize: '20px',
-            padding: '0',
-            lineHeight: '1',
-          }}
-          aria-label="Close"
-        >
-          &times;
-        </button>
-      </div>
+      <span>{message}</span>
+      <button
+        onClick={onClose}
+        className={styles.toastClose}
+        aria-label="Close"
+        data-testid="toast-close"
+      >
+        ×
+      </button>
     </div>
   );
 }

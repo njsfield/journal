@@ -1,8 +1,8 @@
 describe('Base', () => {
   describe('Home', () => {
-    it('should render h1', () => {
+    it('should render login page title for unauthenticated users', () => {
       cy.visit('/');
-      cy.get('h1').should('contain.text', 'Journal');
+      cy.get('[data-testid="login-title"]').should('contain.text', 'Journal');
     });
   });
 });

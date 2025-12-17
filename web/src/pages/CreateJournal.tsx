@@ -3,6 +3,24 @@ import { useNavigate } from 'react-router-dom';
 import { API_URL } from '../config';
 import { Toast } from '../components/Toast';
 import { authFetch } from '../utils/authFetch';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+  Textarea,
+  Label,
+  Button,
+} from '../ui';
+import {
+  createJournalContainer,
+  form,
+  formField,
+  characterCount,
+  buttonGroup,
+} from './createJournal.css';
 
 export function CreateJournal() {
   const navigate = useNavigate();
@@ -72,16 +90,7 @@ export function CreateJournal() {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100vh',
-        padding: '2rem',
-      }}
-    >
+    <div className={createJournalContainer}>
       {toast && (
         <Toast
           message={toast.message}
@@ -90,118 +99,67 @@ export function CreateJournal() {
         />
       )}
 
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '600px',
-        }}
-      >
-        <h1 style={{ marginBottom: '2rem', textAlign: 'center' }}>
-          Create New Journal Entry
-        </h1>
+      <Card style={{ maxWidth: '600px', width: '100%' }}>
+        <CardHeader>
+          <CardTitle data-testid="create-journal-title">
+            Create New Journal Entry
+          </CardTitle>
+          <CardDescription>Write your thoughts and experiences</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} noValidate className={form}>
+            <div className={formField}>
+              <Label htmlFor="title">Title (Optional)</Label>
+              <Input
+                id="title"
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={50}
+                placeholder="Enter a title (max 50 characters)"
+                disabled={isSubmitting}
+                data-testid="journal-title-input"
+              />
+              <small className={characterCount}>
+                {title.length}/50 characters
+              </small>
+            </div>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label
-              htmlFor="title"
-              style={{
-                display: 'block',
-                marginBottom: '0.5rem',
-                fontWeight: 'bold',
-              }}
-            >
-              Title (Optional)
-            </label>
-            <input
-              id="title"
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              maxLength={50}
-              placeholder="Enter a title (max 50 characters)"
-              style={{
-                width: '100%',
-                padding: '12px',
-                fontSize: '16px',
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-                boxSizing: 'border-box',
-              }}
-              disabled={isSubmitting}
-            />
-            <small style={{ color: '#666', marginTop: '0.25rem' }}>
-              {title.length}/50 characters
-            </small>
-          </div>
+            <div className={formField}>
+              <Label htmlFor="body">Body *</Label>
+              <Textarea
+                id="body"
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder="Write your journal entry here..."
+                required
+                rows={10}
+                disabled={isSubmitting}
+                data-testid="journal-body-input"
+              />
+            </div>
 
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label
-              htmlFor="body"
-              style={{
-                display: 'block',
-                marginBottom: '0.5rem',
-                fontWeight: 'bold',
-              }}
-            >
-              Body *
-            </label>
-            <textarea
-              id="body"
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="Write your journal entry here..."
-              required
-              rows={10}
-              style={{
-                width: '100%',
-                padding: '12px',
-                fontSize: '16px',
-                border: '1px solid #ccc',
-                borderRadius: '4px',
-                boxSizing: 'border-box',
-                resize: 'vertical',
-              }}
-              disabled={isSubmitting}
-            />
-          </div>
-
-          <div
-            style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}
-          >
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              style={{
-                padding: '12px 24px',
-                fontSize: '16px',
-                cursor: 'pointer',
-                backgroundColor: '#6c757d',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-              }}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              style={{
-                padding: '12px 24px',
-                fontSize: '16px',
-                cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                backgroundColor: isSubmitting ? '#6c757d' : '#007bff',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-              }}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Creating...' : 'Create Journal'}
-            </button>
-          </div>
-        </form>
-      </div>
+            <div className={buttonGroup}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => navigate('/')}
+                disabled={isSubmitting}
+                data-testid="cancel-button"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                data-testid="submit-button"
+              >
+                {isSubmitting ? 'Creating...' : 'Create Journal'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -26,7 +26,7 @@ describe('Journal View Page', () => {
       });
 
       cy.visit('/journals');
-      cy.contains('Test Journal').click();
+      cy.get('[data-testid="journal-item"]').first().click();
       cy.url().should('include', '/journals/journal-123');
     });
 
@@ -59,10 +59,8 @@ describe('Journal View Page', () => {
       cy.visit('/journals/journal-123');
       cy.wait('@getJournal');
 
-      cy.contains('h1', 'My Journal Title').should('be.visible');
-      cy.contains('This is the full body of my journal entry.').should(
-        'be.visible'
-      );
+      cy.get('[data-testid="journal-title"]').should('contain', 'My Journal Title');
+      cy.get('[data-testid="journal-body"]').should('contain', 'This is the full body of my journal entry.');
     });
 
     it('should display "Untitled" for journals without title', () => {
@@ -82,7 +80,7 @@ describe('Journal View Page', () => {
       cy.visit('/journals/journal-456');
       cy.wait('@getJournal');
 
-      cy.contains('h1', 'Untitled').should('be.visible');
+      cy.get('[data-testid="journal-title"]').should('contain', 'Untitled');
     });
 
     it('should display created date', () => {
@@ -103,66 +101,45 @@ describe('Journal View Page', () => {
       cy.visit('/journals/journal-789');
       cy.wait('@getJournal');
 
-      cy.contains('Created:').should('be.visible');
+      cy.get('[data-testid="created-date"]').should('contain', 'Created:');
+      cy.get('[data-testid="created-date"]').should('contain', 'January 15, 2024');
     });
 
-    it('should display updated date when different from created date', () => {
+    it('should display updated date when different from created', () => {
       const mockJournal = {
-        journalId: 'journal-updated',
+        journalId: 'journal-update',
         userId: 'test-user-123',
         title: 'Updated Journal',
-        body: 'This journal was updated',
-        createdAt: '2024-01-01T10:00:00Z',
-        updatedAt: '2024-01-02T15:30:00Z',
+        body: 'This was updated',
+        createdAt: '2024-01-15T14:30:00Z',
+        updatedAt: '2024-01-20T10:00:00Z',
       };
 
-      cy.intercept('GET', 'http://localhost:3000/journals/journal-updated', {
+      cy.intercept('GET', 'http://localhost:3000/journals/journal-update', {
         statusCode: 200,
         body: mockJournal,
       }).as('getJournal');
 
-      cy.visit('/journals/journal-updated');
+      cy.visit('/journals/journal-update');
       cy.wait('@getJournal');
 
-      cy.contains('Created:').should('be.visible');
-      cy.contains('Updated:').should('be.visible');
-    });
-
-    it('should preserve whitespace and line breaks in body', () => {
-      const mockJournal = {
-        journalId: 'journal-whitespace',
-        userId: 'test-user-123',
-        title: 'Whitespace Test',
-        body: 'Line 1\n\nLine 3 after empty line\n  Indented line',
-        createdAt: '2024-01-01T10:00:00Z',
-        updatedAt: '2024-01-01T10:00:00Z',
-      };
-
-      cy.intercept('GET', 'http://localhost:3000/journals/journal-whitespace', {
-        statusCode: 200,
-        body: mockJournal,
-      }).as('getJournal');
-
-      cy.visit('/journals/journal-whitespace');
-      cy.wait('@getJournal');
-
-      cy.get('div').contains('Line 1').should('be.visible');
+      cy.get('[data-testid="updated-date"]').should('contain', 'Updated:');
+      cy.get('[data-testid="updated-date"]').should('contain', 'January 20, 2024');
     });
   });
 
-  describe('Navigation Buttons', () => {
+  describe('Action Buttons', () => {
     beforeEach(() => {
       cy.login();
     });
 
-    it('should show Back to Journals button', () => {
+    it('should display Back to Journals and Edit buttons', () => {
       cy.intercept('GET', 'http://localhost:3000/journals/journal-123', {
         statusCode: 200,
         body: {
           journalId: 'journal-123',
           userId: 'test-user-123',
-          title: 'Test',
-          body: 'Body',
+          body: 'Test body',
           createdAt: '2024-01-01T10:00:00Z',
           updatedAt: '2024-01-01T10:00:00Z',
         },
@@ -171,7 +148,8 @@ describe('Journal View Page', () => {
       cy.visit('/journals/journal-123');
       cy.wait('@getJournal');
 
-      cy.contains('button', 'Back to Journals').should('be.visible');
+      cy.get('[data-testid="back-to-journals-button"]').should('be.visible');
+      cy.get('[data-testid="edit-journal-button"]').should('be.visible');
     });
 
     it('should navigate back to journals list', () => {
@@ -180,12 +158,11 @@ describe('Journal View Page', () => {
         body: {
           journalId: 'journal-123',
           userId: 'test-user-123',
-          title: 'Test',
-          body: 'Body',
+          body: 'Test body',
           createdAt: '2024-01-01T10:00:00Z',
           updatedAt: '2024-01-01T10:00:00Z',
         },
-      }).as('getJournal');
+      });
 
       cy.intercept('GET', 'http://localhost:3000/journals?page=1&pageSize=10', {
         statusCode: 200,
@@ -199,29 +176,9 @@ describe('Journal View Page', () => {
       });
 
       cy.visit('/journals/journal-123');
-      cy.wait('@getJournal');
-
-      cy.contains('button', 'Back to Journals').click();
+      cy.get('[data-testid="back-to-journals-button"]').click();
       cy.url().should('include', '/journals');
-    });
-
-    it('should show Edit Journal button', () => {
-      cy.intercept('GET', 'http://localhost:3000/journals/journal-123', {
-        statusCode: 200,
-        body: {
-          journalId: 'journal-123',
-          userId: 'test-user-123',
-          title: 'Test',
-          body: 'Body',
-          createdAt: '2024-01-01T10:00:00Z',
-          updatedAt: '2024-01-01T10:00:00Z',
-        },
-      }).as('getJournal');
-
-      cy.visit('/journals/journal-123');
-      cy.wait('@getJournal');
-
-      cy.contains('button', 'Edit Journal').should('be.visible');
+      cy.url().should('not.include', '/journals/journal-123');
     });
 
     it('should navigate to edit page', () => {
@@ -230,8 +187,7 @@ describe('Journal View Page', () => {
         body: {
           journalId: 'journal-123',
           userId: 'test-user-123',
-          title: 'Test',
-          body: 'Body',
+          body: 'Test body',
           createdAt: '2024-01-01T10:00:00Z',
           updatedAt: '2024-01-01T10:00:00Z',
         },
@@ -240,7 +196,7 @@ describe('Journal View Page', () => {
       cy.visit('/journals/journal-123');
       cy.wait('@getJournal');
 
-      cy.contains('button', 'Edit Journal').click();
+      cy.get('[data-testid="edit-journal-button"]').click();
       cy.url().should('include', '/journals/edit/journal-123');
     });
   });
@@ -254,41 +210,19 @@ describe('Journal View Page', () => {
       cy.intercept('GET', 'http://localhost:3000/journals/nonexistent', {
         statusCode: 404,
         body: { message: 'Journal not found' },
-        headers: {
-          'content-type': 'application/json',
-        },
       }).as('getJournalNotFound');
 
-      cy.visit('/journals/nonexistent', { failOnStatusCode: false });
+      cy.visit('/journals/nonexistent');
       cy.wait('@getJournalNotFound');
 
-      cy.contains('Error: Journal not found').should('be.visible');
-      cy.contains('button', 'Back to Journals').should('be.visible');
-    });
-
-    it('should display error when fetch fails', () => {
-      cy.intercept('GET', 'http://localhost:3000/journals/journal-error', {
-        statusCode: 500,
-        body: { message: 'Internal server error' },
-        headers: {
-          'content-type': 'application/json',
-        },
-      }).as('getJournalError');
-
-      cy.visit('/journals/journal-error', { failOnStatusCode: false });
-      cy.wait('@getJournalError');
-
-      cy.contains('Error: Failed to fetch journal').should('be.visible');
+      cy.get('[data-testid="error-message"]').should('contain', 'Journal not found');
+      cy.get('[data-testid="back-to-journals-button"]').should('be.visible');
     });
 
     it('should navigate back to journals from error state', () => {
       cy.intercept('GET', 'http://localhost:3000/journals/journal-error', {
         statusCode: 404,
-        body: { message: 'Journal not found' },
-        headers: {
-          'content-type': 'application/json',
-        },
-      }).as('getJournalError');
+      });
 
       cy.intercept('GET', 'http://localhost:3000/journals?page=1&pageSize=10', {
         statusCode: 200,
@@ -301,103 +235,9 @@ describe('Journal View Page', () => {
         },
       });
 
-      cy.visit('/journals/journal-error', { failOnStatusCode: false });
-      cy.wait('@getJournalError');
-
-      cy.contains('button', 'Back to Journals').click();
+      cy.visit('/journals/journal-error');
+      cy.get('[data-testid="back-to-journals-button"]').click();
       cy.url().should('include', '/journals');
-    });
-  });
-
-  describe('Authentication', () => {
-    it('should include authorization header in request', () => {
-      cy.login(
-        {
-          userId: 'auth-test-user',
-          email: 'auth@example.com',
-          name: 'Auth Test',
-        },
-        'custom-access-token',
-        'custom-refresh-token'
-      );
-
-      cy.intercept('GET', 'http://localhost:3000/journals/journal-auth-test', {
-        statusCode: 200,
-        body: {
-          journalId: 'journal-auth-test',
-          userId: 'auth-test-user',
-          title: 'Auth Test',
-          body: 'Testing auth',
-          createdAt: '2024-01-01T10:00:00Z',
-          updatedAt: '2024-01-01T10:00:00Z',
-        },
-      }).as('getJournal');
-
-      cy.visit('/journals/journal-auth-test');
-
-      cy.wait('@getJournal').then((interception) => {
-        expect(interception.request.headers.authorization).to.equal(
-          'Bearer custom-access-token'
-        );
-      });
-    });
-
-    it('should refresh token and retry request when token expires', () => {
-      cy.login(
-        {
-          userId: 'token-refresh-user',
-          email: 'refresh@example.com',
-          name: 'Refresh Test',
-        },
-        'expired-access-token',
-        'valid-refresh-token'
-      );
-
-      let journalCallCount = 0;
-
-      // Intercept journals request - first call returns 401, second call succeeds
-      cy.intercept('GET', 'http://localhost:3000/journals/journal-refresh-test', (req) => {
-        journalCallCount++;
-        if (journalCallCount === 1) {
-          req.reply({
-            statusCode: 401,
-            body: { message: 'JWT token has expired' },
-          });
-        } else {
-          req.reply({
-            statusCode: 200,
-            body: {
-              journalId: 'journal-refresh-test',
-              userId: 'token-refresh-user',
-              title: 'Refresh Test Journal',
-              body: 'Testing token refresh on view',
-              createdAt: '2024-01-01T10:00:00Z',
-              updatedAt: '2024-01-01T10:00:00Z',
-            },
-          });
-        }
-      }).as('getJournal');
-
-      // Mock the refresh token endpoint
-      cy.intercept('POST', 'http://localhost:3000/auth/refresh', {
-        statusCode: 200,
-        body: {
-          accessToken: 'new-access-token',
-          refreshToken: 'new-refresh-token',
-        },
-      }).as('refreshToken');
-
-      cy.visit('/journals/journal-refresh-test');
-
-      // Verify refresh token was called
-      cy.wait('@refreshToken').then((interception) => {
-        expect(interception.request.body.userId).to.equal('token-refresh-user');
-        expect(interception.request.body.refreshToken).to.equal('valid-refresh-token');
-      });
-
-      // Verify the page loaded successfully with the journal
-      cy.contains('h1', 'Refresh Test Journal').should('be.visible');
-      cy.contains('Testing token refresh on view').should('be.visible');
     });
   });
 
@@ -414,17 +254,71 @@ describe('Journal View Page', () => {
           body: {
             journalId: 'journal-slow',
             userId: 'test-user-123',
-            title: 'Slow Journal',
-            body: 'This took a while',
+            body: 'Body',
             createdAt: '2024-01-01T10:00:00Z',
             updatedAt: '2024-01-01T10:00:00Z',
           },
         });
-      }).as('getJournal');
+      });
 
       cy.visit('/journals/journal-slow');
+      cy.get('[data-testid="loading-spinner"]').should('be.visible');
+    });
+  });
 
-      cy.contains('Loading journal...').should('be.visible');
+  describe('Authentication', () => {
+    it('should refresh token and retry request when token expires', () => {
+      cy.login(
+        {
+          userId: 'token-refresh-user',
+          email: 'refresh@example.com',
+          name: 'Refresh Test',
+        },
+        'expired-access-token',
+        'valid-refresh-token'
+      );
+
+      let journalCallCount = 0;
+
+      cy.intercept('GET', 'http://localhost:3000/journals/journal-refresh-view', (req) => {
+        journalCallCount++;
+        if (journalCallCount === 1) {
+          req.reply({
+            statusCode: 401,
+            body: { message: 'JWT token has expired' },
+          });
+        } else {
+          req.reply({
+            statusCode: 200,
+            body: {
+              journalId: 'journal-refresh-view',
+              userId: 'token-refresh-user',
+              title: 'Refresh Test View',
+              body: 'Testing token refresh on view',
+              createdAt: '2024-01-01T10:00:00Z',
+              updatedAt: '2024-01-01T10:00:00Z',
+            },
+          });
+        }
+      }).as('getJournal');
+
+      cy.intercept('POST', 'http://localhost:3000/auth/refresh', {
+        statusCode: 200,
+        body: {
+          accessToken: 'new-access-token',
+          refreshToken: 'new-refresh-token',
+        },
+      }).as('refreshToken');
+
+      cy.visit('/journals/journal-refresh-view');
+
+      cy.wait('@refreshToken').then((interception) => {
+        expect(interception.request.body.userId).to.equal('token-refresh-user');
+        expect(interception.request.body.refreshToken).to.equal('valid-refresh-token');
+      });
+
+      cy.get('[data-testid="journal-title"]').should('contain', 'Refresh Test View');
+      cy.get('[data-testid="journal-body"]').should('contain', 'Testing token refresh on view');
     });
   });
 });

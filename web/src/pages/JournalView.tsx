@@ -2,6 +2,25 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { API_URL } from '../config';
 import { authFetch } from '../utils/authFetch';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Button,
+  Spinner,
+} from '../ui';
+import {
+  journalViewContainer,
+  loadingContainer,
+  errorContainer,
+  errorText,
+  contentWrapper,
+  actionBar,
+  metadata,
+  journalBody,
+} from './journalView.css';
 
 interface Journal {
   journalId: string;
@@ -64,14 +83,8 @@ export function JournalView() {
 
   if (isLoading) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100vh',
-        }}
-      >
+      <div className={loadingContainer}>
+        <Spinner data-testid="loading-spinner" />
         <p>Loading journal...</p>
       </div>
     );
@@ -79,31 +92,16 @@ export function JournalView() {
 
   if (error) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh',
-          gap: '1rem',
-        }}
-      >
-        <p style={{ color: '#dc3545' }}>Error: {error}</p>
-        <button
+      <div className={errorContainer}>
+        <p className={errorText} data-testid="error-message">
+          Error: {error}
+        </p>
+        <Button
           onClick={() => navigate('/journals')}
-          style={{
-            padding: '8px 16px',
-            fontSize: '14px',
-            cursor: 'pointer',
-            backgroundColor: '#007bff',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-          }}
+          data-testid="back-to-journals-button"
         >
           Back to Journals
-        </button>
+        </Button>
       </div>
     );
   }
@@ -113,98 +111,48 @@ export function JournalView() {
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: '100vh',
-        padding: '2rem',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: '800px',
-          width: '100%',
-          margin: '0 auto',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '2rem',
-          }}
-        >
-          <button
+    <div className={journalViewContainer}>
+      <div className={contentWrapper}>
+        <div className={actionBar}>
+          <Button
+            variant="secondary"
             onClick={() => navigate('/journals')}
-            style={{
-              padding: '8px 16px',
-              fontSize: '14px',
-              cursor: 'pointer',
-              backgroundColor: '#6c757d',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-            }}
+            data-testid="back-to-journals-button"
           >
             &larr; Back to Journals
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => navigate(`/journals/edit/${journal.journalId}`)}
-            style={{
-              padding: '8px 16px',
-              fontSize: '14px',
-              cursor: 'pointer',
-              backgroundColor: '#007bff',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-            }}
+            data-testid="edit-journal-button"
           >
             Edit Journal
-          </button>
+          </Button>
         </div>
 
-        <div
-          style={{
-            backgroundColor: 'white',
-            border: '1px solid #dee2e6',
-            borderRadius: '8px',
-            padding: '2rem',
-          }}
-        >
-          <h1 style={{ marginBottom: '1rem' }}>
-            {journal.title || 'Untitled'}
-          </h1>
-          <div
-            style={{
-              display: 'flex',
-              gap: '1.5rem',
-              marginBottom: '2rem',
-              fontSize: '0.875rem',
-              color: '#6c757d',
-            }}
-          >
-            <div>
-              <strong>Created:</strong> {formatDate(journal.createdAt)}
-            </div>
-            {journal.updatedAt !== journal.createdAt && (
-              <div>
-                <strong>Updated:</strong> {formatDate(journal.updatedAt)}
+        <Card>
+          <CardHeader>
+            <CardTitle data-testid="journal-title">
+              {journal.title || 'Untitled'}
+            </CardTitle>
+            <CardDescription>
+              <div className={metadata}>
+                <div data-testid="created-date">
+                  <strong>Created:</strong> {formatDate(journal.createdAt)}
+                </div>
+                {journal.updatedAt !== journal.createdAt && (
+                  <div data-testid="updated-date">
+                    <strong>Updated:</strong> {formatDate(journal.updatedAt)}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-          <div
-            style={{
-              whiteSpace: 'pre-wrap',
-              lineHeight: '1.6',
-              color: '#212529',
-            }}
-          >
-            {journal.body}
-          </div>
-        </div>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className={journalBody} data-testid="journal-body">
+              {journal.body}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
