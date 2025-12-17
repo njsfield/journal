@@ -1,5 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { EventProducerService } from '../events/event-producer.service';
 import { CreateJournalDto } from './dto/create-journal.dto';
 import { UpdateJournalDto } from './dto/update-journal.dto';
 import { PaginatedJournalsDto } from './dto/paginated-journals.dto';
@@ -11,7 +12,10 @@ import { v4 as uuidv4 } from 'uuid';
 export class JournalService {
   private readonly logger = new Logger(JournalService.name);
 
-  constructor(private readonly databaseService: DatabaseService) {}
+  constructor(
+    private readonly databaseService: DatabaseService,
+    private readonly eventProducerService: EventProducerService
+  ) {}
 
   async createJournal(
     userId: string,
@@ -29,6 +33,19 @@ export class JournalService {
     });
 
     this.logger.log(`Journal created successfully with ID ${journalId}`);
+
+    // Publish event (fire-and-forget)
+    this.eventProducerService
+      .publishJournalCreatedEvent(
+        userId,
+        journalId,
+        createJournalDto.title,
+        journal.createdAt
+      )
+      .catch((error) => {
+        // Already logged in EventProducerService, no need to re-throw
+        this.logger.debug(`Event publishing handled by EventProducerService`);
+      });
 
     return journal;
   }

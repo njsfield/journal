@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { v4 as uuidv4 } from 'uuid';
+import { CORE_ANALYSIS_PROMPT } from '@journal/analysis';
 
 @Injectable()
 export class AnalyticsService {
@@ -14,7 +15,9 @@ export class AnalyticsService {
     }
   }
 
-  async generateAnalysis(userId: string): Promise<{ analysisId: string; summary: string; createdAt: Date }> {
+  async generateAnalysis(
+    userId: string
+  ): Promise<{ analysisId: string; summary: string; createdAt: Date }> {
     this.logger.log(`Generating analysis for user: ${userId}`);
 
     // Fetch last 10 journal entries
@@ -38,7 +41,7 @@ export class AnalyticsService {
       .join('\n\n---\n\n');
 
     // Call OpenAI API
-    const prompt = `Give me psychological analysis of these journal entries, as succinct text - 5-6 paragraphs max length.\n\nJournal Entries:\n\n${entriesText}`;
+    const prompt = `${CORE_ANALYSIS_PROMPT}\n\nJournal Entries:\n\n${entriesText}`;
 
     this.logger.log('Calling OpenAI API for analysis');
     const summary = await this.callOpenAI(prompt);
@@ -57,7 +60,9 @@ export class AnalyticsService {
   }
 
   async getLatestAnalysis(userId: string) {
-    return this.databaseService.userAnalysisDAL.getLatestAnalysisByUserId(userId);
+    return this.databaseService.userAnalysisDAL.getLatestAnalysisByUserId(
+      userId
+    );
   }
 
   private async callOpenAI(prompt: string): Promise<string> {
@@ -83,7 +88,9 @@ export class AnalyticsService {
     if (!response.ok) {
       const error = await response.text();
       this.logger.error(`OpenAI API error: ${error}`);
-      throw new Error(`OpenAI API error: ${response.status} ${response.statusText}`);
+      throw new Error(
+        `OpenAI API error: ${response.status} ${response.statusText}`
+      );
     }
 
     const data = await response.json();
