@@ -29,17 +29,33 @@ export function Notification({
     info: styles.notificationInfo,
   }[notification.type];
 
+  const handleClick = () => {
+    if (notification.onClick) {
+      notification.onClick();
+      onClose();
+    }
+  };
+
   return (
     <div
       role="alert"
       aria-live="polite"
-      className={cn(styles.notification, typeClass)}
+      className={cn(
+        styles.notification,
+        typeClass,
+        notification.onClick && styles.notificationClickable
+      )}
       data-testid={`notification-${notification.type}`}
       data-notification-id={notification.id}
+      onClick={handleClick}
+      style={{ cursor: notification.onClick ? 'pointer' : 'default' }}
     >
       <span className={styles.notificationMessage}>{notification.message}</span>
       <button
-        onClick={onClose}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClose();
+        }}
         className={styles.notificationClose}
         aria-label="Close notification"
         data-testid="notification-close"

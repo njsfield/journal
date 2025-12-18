@@ -6,11 +6,12 @@ export interface Notification {
   id: string;
   message: string;
   type: NotificationType;
+  onClick?: () => void;
 }
 
 interface NotificationContextType {
   notifications: Notification[];
-  addNotification: (message: string, type: NotificationType) => void;
+  addNotification: (message: string, type: NotificationType, onClick?: () => void) => void;
   removeNotification: (id: string) => void;
 }
 
@@ -21,9 +22,9 @@ const NotificationContext = createContext<NotificationContextType | undefined>(
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
-  const addNotification = useCallback((message: string, type: NotificationType) => {
+  const addNotification = useCallback((message: string, type: NotificationType, onClick?: () => void) => {
     const id = Math.random().toString(36).substring(2, 9);
-    setNotifications((prev) => [...prev, { id, message, type }]);
+    setNotifications((prev) => [...prev, { id, message, type, onClick }]);
   }, []);
 
   const removeNotification = useCallback((id: string) => {

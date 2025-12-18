@@ -5,13 +5,16 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { Button } from '../ui';
 import { API_URL } from '../config';
+import { NotificationBadge } from './NotificationBadge';
 import * as styles from './layout.css';
 
 interface LayoutProps {
   children: ReactNode;
+  hasUnreadAnalysis: boolean;
+  setHasUnreadAnalysis: (value: boolean) => void;
 }
 
-export function Layout({ children }: LayoutProps) {
+export function Layout({ children, hasUnreadAnalysis, setHasUnreadAnalysis }: LayoutProps) {
   const { user, logout } = useAuth();
   const { effectiveTheme, setTheme } = useTheme();
   const navigate = useNavigate();
@@ -37,9 +40,13 @@ export function Layout({ children }: LayoutProps) {
     setTheme(effectiveTheme === 'dark' ? 'light' : 'dark');
   };
 
+  const handleAnalysisClick = () => {
+    setHasUnreadAnalysis(false);
+  };
+
   const menuItems = [
     { label: 'Journals', path: '/journals', testId: 'nav-journals' },
-    { label: 'Analysis', path: '/analysis', testId: 'nav-analysis' },
+    { label: 'Analysis', path: '/analysis', testId: 'nav-analysis', badge: true },
   ];
 
   return (
@@ -58,8 +65,10 @@ export function Layout({ children }: LayoutProps) {
                 to={item.path}
                 className={styles.navLink}
                 data-testid={item.testId}
+                onClick={item.badge ? handleAnalysisClick : undefined}
               >
                 {item.label}
+                {item.badge && <NotificationBadge show={hasUnreadAnalysis} />}
               </Link>
             ))}
 
@@ -120,9 +129,13 @@ export function Layout({ children }: LayoutProps) {
                 to={item.path}
                 className={styles.navLink}
                 data-testid={`mobile-${item.testId}`}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  if (item.badge) handleAnalysisClick();
+                }}
               >
                 {item.label}
+                {item.badge && <NotificationBadge show={hasUnreadAnalysis} />}
               </Link>
             ))}
 

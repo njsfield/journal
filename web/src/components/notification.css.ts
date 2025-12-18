@@ -97,6 +97,13 @@ export const notificationMessage = style({
   lineHeight: 1.5,
 });
 
+export const notificationClickable = style({
+  transition: 'transform 0.2s',
+  ':hover': {
+    transform: 'scale(1.02)',
+  },
+});
+
 export const notificationClose = style({
   position: 'absolute',
   top: spacing[2],

@@ -8,6 +8,7 @@
     "api-e2e",
     "web",
     "analysis",
+    "notification",
     "test-utils",
     "common-types",
     "libs/data-access/postgres"
@@ -20,6 +21,8 @@
     "test:web:open": "yarn workspace web test:open",
     "start:analysis": "yarn workspace analysis start",
     "test:analysis": "yarn workspace analysis test",
+    "start:notification": "yarn workspace notification start",
+    "test:notification": "yarn workspace notification test",
     "test:api:e2e": "yarn workspace api-e2e test",
     "build": "yarn build:api && yarn build:web",
     "build:api": "yarn workspace api build",

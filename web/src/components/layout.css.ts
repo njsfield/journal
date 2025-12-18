@@ -100,6 +100,7 @@ export const navLink = style({
   borderRadius: borderRadius.md,
   textDecoration: 'none',
   transition: 'all 0.2s',
+  position: 'relative',
   selectors: {
     '[data-theme="light"] &': {
       color: colors.light.foreground,
