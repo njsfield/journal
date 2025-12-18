@@ -1,7 +1,26 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { v4 as uuidv4 } from 'uuid';
-import { CORE_ANALYSIS_PROMPT } from '@journal/analysis';
+
+const CORE_ANALYSIS_PROMPT = `
+  Generate me a psychological analysis (schema therapy style) of these journal entries.
+  Direct the analysis at the reader ('you'), as succinct text - 5-6 paragraphs.
+  Write the response in markdown format.
+
+  IMPORTANT: When including quotes from the journal entries or previous analysis, you MUST format them as markdown blockquotes on their own lines:
+  - Place the quote on a NEW LINE after the introductory text
+  - Start the line with > followed by a space
+  - Add a blank line before and after each blockquote
+
+  Example format:
+  Your entry reveals emotional patterns.
+
+  > This is a quote from the journal
+
+  This shows your thought process continues here.
+
+  For this analysis, quote 1 or 2 small snippets from the latest journal, and also keep 3-4 quotes from the existing analysis.
+`;
 
 @Injectable()
 export class AnalyticsService {

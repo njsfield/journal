@@ -13,9 +13,10 @@ data:
   # Kafka Configuration
   KAFKA_BROKERS: "kafka-service:9092"
   KAFKA_CLIENT_ID_API: "journal-api"
-  KAFKA_CLIENT_ID_CONSUMER: "journal-consumer"
+  KAFKA_CLIENT_ID_ANALYSIS: "journal-analysis"
   KAFKA_CONSUMER_GROUP_ID: "journal-analysis-group"
   KAFKA_TOPIC_JOURNAL_EVENTS: "journal.events"
+  KAFKA_TOPIC_ANALYSIS_UPDATED: "analysis.updated"
 
   # API Configuration
   PORT: "3000"

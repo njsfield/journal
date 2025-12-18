@@ -84,6 +84,7 @@ export const emptyStateDescription = style({
 });
 
 export const generatedDate = style({
+  marginTop: 0,
   marginBottom: spacing[6],
   fontSize: '0.9rem',
   selectors: {
@@ -98,13 +99,37 @@ export const generatedDate = style({
 
 export const analysisSummary = style({
   lineHeight: '1.8',
-  whiteSpace: 'pre-wrap',
   selectors: {
     '[data-theme="light"] &': {
       color: colors.light.foreground,
     },
     '[data-theme="dark"] &': {
       color: colors.dark.foreground,
+    },
+  },
+});
+
+export const markdownParagraph = style({
+  marginBottom: spacing[4],
+  lineHeight: '1.8',
+});
+
+export const markdownBlockquote = style({
+  marginTop: spacing[4],
+  marginBottom: spacing[4],
+  paddingLeft: spacing[4],
+  borderLeft: `4px solid`,
+  fontStyle: 'italic',
+  selectors: {
+    '[data-theme="light"] &': {
+      borderLeftColor: colors.light.border,
+      color: colors.light.mutedForeground,
+      backgroundColor: colors.light.accent,
+    },
+    '[data-theme="dark"] &': {
+      borderLeftColor: colors.dark.border,
+      color: colors.dark.mutedForeground,
+      backgroundColor: colors.dark.accent,
     },
   },
 });

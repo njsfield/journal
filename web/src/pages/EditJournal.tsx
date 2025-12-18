@@ -1,7 +1,7 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { API_URL } from '../config';
-import { Toast } from '../components/Toast';
+import { useNotification } from '../contexts/NotificationContext';
 import { authFetch } from '../utils/authFetch';
 import {
   Card,
@@ -38,15 +38,12 @@ interface Journal {
 export function EditJournal() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const { addNotification } = useNotification();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [toast, setToast] = useState<{
-    message: string;
-    type: 'success' | 'error';
-  } | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -85,18 +82,12 @@ export function EditJournal() {
     e.preventDefault();
 
     if (!body.trim()) {
-      setToast({
-        message: 'Body is required',
-        type: 'error',
-      });
+      addNotification('Body is required', 'error');
       return;
     }
 
     if (title.length > 50) {
-      setToast({
-        message: 'Title must be at most 50 characters',
-        type: 'error',
-      });
+      addNotification('Title must be at most 50 characters', 'error');
       return;
     }
 
@@ -119,21 +110,17 @@ export function EditJournal() {
         throw new Error(errorData.message || 'Failed to update journal');
       }
 
-      setToast({
-        message: 'Journal updated successfully!',
-        type: 'success',
-      });
+      addNotification('Journal updated successfully!', 'success');
 
       setTimeout(() => {
         navigate(`/journals/${id}`);
       }, 1000);
     } catch (error) {
       console.error('Error updating journal:', error);
-      setToast({
-        message:
-          error instanceof Error ? error.message : 'Failed to update journal',
-        type: 'error',
-      });
+      addNotification(
+        error instanceof Error ? error.message : 'Failed to update journal',
+        'error'
+      );
       setIsSubmitting(false);
     }
   };
@@ -165,14 +152,6 @@ export function EditJournal() {
 
   return (
     <div className={editJournalContainer}>
-      {toast && (
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast(null)}
-        />
-      )}
-
       <Card style={{ maxWidth: '600px', width: '100%' }}>
         <CardHeader>
           <CardTitle data-testid="edit-journal-title">

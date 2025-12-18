@@ -14,7 +14,6 @@ module.exports = {
   ],
   moduleNameMapper: {
     '^@journal/data-access-postgres$': '<rootDir>/../libs/data-access/postgres/src',
-    '^@journal/analysis$': '<rootDir>/../libs/analysis/src',
   },
   globals: {
     'ts-jest': {

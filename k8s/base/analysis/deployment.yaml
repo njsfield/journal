@@ -1,13 +1,13 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: event-consumer
+  name: analysis
   namespace: journal
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: event-consumer
+      app: analysis
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -16,7 +16,7 @@ spec:
   template:
     metadata:
       labels:
-        app: event-consumer
+        app: analysis
     spec:
       initContainers:
       - name: wait-for-postgres
@@ -42,8 +42,8 @@ spec:
           done
           echo "Kafka is ready!"
       containers:
-      - name: event-consumer
-        image: journal-event-consumer:local
+      - name: analysis
+        image: journal-analysis:local
         imagePullPolicy: Never  # For local minikube testing
         ports:
         - containerPort: 3001
@@ -83,7 +83,7 @@ spec:
           valueFrom:
             configMapKeyRef:
               name: journal-config
-              key: KAFKA_CLIENT_ID_CONSUMER
+              key: KAFKA_CLIENT_ID_ANALYSIS
         - name: KAFKA_CONSUMER_GROUP_ID
           valueFrom:
             configMapKeyRef:

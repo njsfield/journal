@@ -27,9 +27,10 @@ export const cardHeader = style({
 });
 
 export const cardTitle = style({
-  fontSize: '1.5rem',
+  fontSize: '1.25rem',
   fontWeight: 600,
   lineHeight: 1.2,
+  margin: 0,
 });
 
 export const cardDescription = style({

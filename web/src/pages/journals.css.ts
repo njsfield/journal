@@ -94,12 +94,13 @@ export const journalCard = style({
 export const journalCardHeader = style({
   display: 'flex',
   justifyContent: 'space-between',
-  alignItems: 'flex-start',
+  alignItems: 'center',
   gap: spacing[4],
   marginBottom: spacing[2],
 });
 
 export const journalDate = style({
+  margin: 0,
   fontSize: '0.875rem',
   whiteSpace: 'nowrap',
   selectors: {

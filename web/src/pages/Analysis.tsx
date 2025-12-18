@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { API_URL } from '../config';
 import { authFetch } from '../utils/authFetch';
-import { Toast } from '../components/Toast';
-import { Card, CardContent, Button, Spinner } from '../ui';
+import { Card, CardContent, Spinner } from '../ui';
 import {
   analysisContainer,
   loadingContainer,
@@ -14,7 +14,8 @@ import {
   emptyStateDescription,
   generatedDate,
   analysisSummary,
-  buttonWithSpinner,
+  markdownBlockquote,
+  markdownParagraph,
 } from './analysis.css';
 
 interface UserAnalysis {
@@ -27,12 +28,7 @@ interface UserAnalysis {
 export function Analysis() {
   const [analysis, setAnalysis] = useState<UserAnalysis | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [toast, setToast] = useState<{
-    message: string;
-    type: 'success' | 'error';
-  } | null>(null);
 
   useEffect(() => {
     fetchLatestAnalysis();
@@ -59,40 +55,6 @@ export function Analysis() {
     }
   };
 
-  const generateNewAnalysis = async () => {
-    setIsGenerating(true);
-    setError(null);
-
-    try {
-      const response = await authFetch(`${API_URL}/analytics/generate`, {
-        method: 'POST',
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to generate analysis');
-      }
-
-      const newAnalysis = await response.json();
-      setAnalysis(newAnalysis);
-      setToast({
-        message: 'Analysis generated successfully!',
-        type: 'success',
-      });
-    } catch (err) {
-      console.error('Error generating analysis:', err);
-      const errorMessage =
-        err instanceof Error ? err.message : 'Failed to generate analysis';
-      setError(errorMessage);
-      setToast({
-        message: errorMessage,
-        type: 'error',
-      });
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
@@ -115,31 +77,9 @@ export function Analysis() {
 
   return (
     <div className={analysisContainer}>
-      {toast && (
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast(null)}
-        />
-      )}
-
       <div className={contentWrapper}>
         <div className={header}>
           <h1 data-testid="analysis-title">Journal Analysis</h1>
-          <Button
-            onClick={generateNewAnalysis}
-            disabled={isGenerating}
-            data-testid="generate-analysis-button"
-          >
-            {isGenerating ? (
-              <span className={buttonWithSpinner}>
-                <Spinner style={{ width: '16px', height: '16px' }} />
-                Generating...
-              </span>
-            ) : (
-              'Generate New Analysis'
-            )}
-          </Button>
         </div>
 
         {error && (
@@ -155,23 +95,8 @@ export function Analysis() {
                 No analysis available yet
               </p>
               <p className={emptyStateDescription}>
-                Generate your first psychological analysis based on your recent
-                journal entries
+                Your analysis will be automatically generated after you create journal entries
               </p>
-              <Button
-                onClick={generateNewAnalysis}
-                disabled={isGenerating}
-                data-testid="generate-first-analysis-button"
-              >
-                {isGenerating ? (
-                  <span className={buttonWithSpinner}>
-                    <Spinner style={{ width: '16px', height: '16px' }} />
-                    Generating...
-                  </span>
-                ) : (
-                  'Generate Analysis'
-                )}
-              </Button>
             </CardContent>
           </Card>
         )}
@@ -183,7 +108,18 @@ export function Analysis() {
                 Generated on {formatDate(analysis.createdAt)}
               </p>
               <div className={analysisSummary} data-testid="analysis-summary">
-                {analysis.summary}
+                <ReactMarkdown
+                  components={{
+                    blockquote: ({ children }) => (
+                      <blockquote className={markdownBlockquote}>{children}</blockquote>
+                    ),
+                    p: ({ children }) => (
+                      <p className={markdownParagraph}>{children}</p>
+                    ),
+                  }}
+                >
+                  {analysis.summary}
+                </ReactMarkdown>
               </div>
             </CardContent>
           </Card>

@@ -1,7 +1,7 @@
 {
-  "name": "event-consumer",
+  "name": "analysis",
   "version": "1.0.0",
-  "description": "Event consumer service for journal events",
+  "description": "Analysis service for journal events",
   "main": "dist/main.js",
   "scripts": {
     "start": "ts-node-dev --respawn --transpile-only src/main.ts",

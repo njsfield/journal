@@ -1,7 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_URL } from '../config';
-import { Toast } from '../components/Toast';
+import { useNotification } from '../contexts/NotificationContext';
 import { authFetch } from '../utils/authFetch';
 import {
   Card,
@@ -24,30 +24,21 @@ import {
 
 export function CreateJournal() {
   const navigate = useNavigate();
+  const { addNotification } = useNotification();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [toast, setToast] = useState<{
-    message: string;
-    type: 'success' | 'error';
-  } | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     if (!body.trim()) {
-      setToast({
-        message: 'Body is required',
-        type: 'error',
-      });
+      addNotification('Body is required', 'error');
       return;
     }
 
     if (title.length > 50) {
-      setToast({
-        message: 'Title must be at most 50 characters',
-        type: 'error',
-      });
+      addNotification('Title must be at most 50 characters', 'error');
       return;
     }
 
@@ -70,35 +61,23 @@ export function CreateJournal() {
         throw new Error(errorData.message || 'Failed to create journal');
       }
 
-      setToast({
-        message: 'Journal created successfully!',
-        type: 'success',
-      });
+      addNotification('Journal created successfully!', 'success');
 
       setTimeout(() => {
         navigate('/');
       }, 1000);
     } catch (error) {
       console.error('Error creating journal:', error);
-      setToast({
-        message:
-          error instanceof Error ? error.message : 'Failed to create journal',
-        type: 'error',
-      });
+      addNotification(
+        error instanceof Error ? error.message : 'Failed to create journal',
+        'error'
+      );
       setIsSubmitting(false);
     }
   };
 
   return (
     <div className={createJournalContainer}>
-      {toast && (
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast(null)}
-        />
-      )}
-
       <Card style={{ maxWidth: '600px', width: '100%' }}>
         <CardHeader>
           <CardTitle data-testid="create-journal-title">

@@ -97,6 +97,14 @@ export const button = recipe({
       },
       ghost: {
         backgroundColor: 'transparent',
+        selectors: {
+          '[data-theme="light"] &': {
+            color: colors.light.foreground,
+          },
+          '[data-theme="dark"] &': {
+            color: colors.dark.foreground,
+          },
+        },
         ':hover:not(:disabled)': {
           selectors: {
             '[data-theme="light"] &': {

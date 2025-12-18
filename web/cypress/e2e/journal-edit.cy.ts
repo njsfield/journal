@@ -554,7 +554,7 @@ describe('Journal Edit Page', () => {
       cy.get('[data-testid="submit-button"]').click();
 
       cy.contains('Body is required').should('be.visible');
-      cy.get('button[aria-label="Close"]').click();
+      cy.get('[data-testid="notification-close"]').click();
       cy.contains('Body is required').should('not.exist');
     });
   });

@@ -1,4 +1,4 @@
-import { Controller, Post, Get, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, UseGuards, Request } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AnalyticsService } from './analytics.service';
 
@@ -6,12 +6,6 @@ import { AnalyticsService } from './analytics.service';
 @UseGuards(JwtAuthGuard)
 export class AnalyticsController {
   constructor(private analyticsService: AnalyticsService) {}
-
-  @Post('generate')
-  async generateAnalysis(@Request() req) {
-    const userId = req.user.userId;
-    return this.analyticsService.generateAnalysis(userId);
-  }
 
   @Get('latest')
   async getLatestAnalysis(@Request() req) {

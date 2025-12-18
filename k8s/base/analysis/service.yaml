@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: event-consumer-service
+  name: analysis-service
   namespace: journal
 spec:
   selector:
-    app: event-consumer
+    app: analysis
   ports:
   - port: 3001
     targetPort: 3001

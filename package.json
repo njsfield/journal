@@ -7,11 +7,10 @@
     "api",
     "api-e2e",
     "web",
-    "event-consumer",
+    "analysis",
     "test-utils",
     "common-types",
-    "libs/data-access/postgres",
-    "libs/analysis"
+    "libs/data-access/postgres"
   ],
   "scripts": {
     "start:api": "yarn workspace api start",
@@ -19,8 +18,8 @@
     "start:web": "yarn workspace web start",
     "test:web": "yarn workspace web test",
     "test:web:open": "yarn workspace web test:open",
-    "start:consumer": "yarn workspace event-consumer start",
-    "test:consumer": "yarn workspace event-consumer test",
+    "start:analysis": "yarn workspace analysis start",
+    "test:analysis": "yarn workspace analysis test",
     "test:api:e2e": "yarn workspace api-e2e test",
     "build": "yarn build:api && yarn build:web",
     "build:api": "yarn workspace api build",

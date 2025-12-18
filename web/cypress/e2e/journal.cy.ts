@@ -81,7 +81,7 @@ describe('Journal Creation', () => {
         );
       });
 
-      cy.get('[data-testid="toast"]').should('contain', 'Journal created successfully!');
+      cy.get('[data-testid="notification-success"]').should('contain', 'Journal created successfully!');
       cy.url().should('eq', Cypress.config().baseUrl + '/');
     });
 
@@ -107,14 +107,14 @@ describe('Journal Creation', () => {
         });
       });
 
-      cy.get('[data-testid="toast"]').should('contain', 'Journal created successfully!');
+      cy.get('[data-testid="notification-success"]').should('contain', 'Journal created successfully!');
     });
 
     it('should show error when body is empty', () => {
       cy.get('[data-testid="journal-title-input"]').type('Title Only');
       cy.get('[data-testid="submit-button"]').click();
 
-      cy.get('[data-testid="toast"]').should('contain', 'Body is required');
+      cy.get('[data-testid="notification-error"]').should('contain', 'Body is required');
       cy.url().should('include', '/journals/new');
     });
 
@@ -130,7 +130,7 @@ describe('Journal Creation', () => {
       cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@createJournalError');
-      cy.get('[data-testid="toast"]').should('contain', 'Internal server error');
+      cy.get('[data-testid="notification-error"]').should('contain', 'Internal server error');
       cy.url().should('include', '/journals/new');
     });
 
@@ -215,16 +215,16 @@ describe('Journal Creation', () => {
       cy.get('[data-testid="submit-button"]').click();
 
       cy.wait('@createJournal');
-      cy.get('[data-testid="toast"]').should('contain', 'Journal created successfully!');
+      cy.get('[data-testid="notification-success"]').should('contain', 'Journal created successfully!');
     });
 
     it('should allow manual close of toast', () => {
       cy.get('[data-testid="journal-body-input"]').type('   ');
       cy.get('[data-testid="submit-button"]').click();
 
-      cy.get('[data-testid="toast"]').should('contain', 'Body is required');
-      cy.get('[data-testid="toast-close"]').click();
-      cy.get('[data-testid="toast"]').should('not.exist');
+      cy.get('[data-testid="notification-error"]').should('contain', 'Body is required');
+      cy.get('[data-testid="notification-close"]').click();
+      cy.get('[data-testid="notification-error"]').should('not.exist');
     });
   });
 
@@ -315,7 +315,7 @@ describe('Journal Creation', () => {
       });
 
       // Verify the journal was created successfully
-      cy.get('[data-testid="toast"]').should('contain', 'Journal created successfully!');
+      cy.get('[data-testid="notification-success"]').should('contain', 'Journal created successfully!');
     });
   });
 });

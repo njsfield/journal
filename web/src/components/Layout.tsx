@@ -1,6 +1,6 @@
 import { useState, ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Menu, Moon, Sun } from 'lucide-react';
+import { Menu, Moon, Sun, Power } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { Button } from '../ui';
@@ -40,7 +40,6 @@ export function Layout({ children }: LayoutProps) {
   const menuItems = [
     { label: 'Journals', path: '/journals', testId: 'nav-journals' },
     { label: 'Analysis', path: '/analysis', testId: 'nav-analysis' },
-    { label: 'Create Journal', path: '/journals/new', testId: 'nav-create' },
   ];
 
   return (
@@ -65,12 +64,22 @@ export function Layout({ children }: LayoutProps) {
             ))}
 
             <Button
-              variant="ghost"
+              variant="default"
               size="sm"
+              onClick={() => navigate('/journals/new')}
+              data-testid="nav-create"
+            >
+              Create Journal
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleLogout}
               data-testid="nav-logout"
+              aria-label="Logout"
             >
-              Logout
+              <Power size={20} />
             </Button>
 
             <Button
@@ -118,12 +127,25 @@ export function Layout({ children }: LayoutProps) {
             ))}
 
             <Button
+              variant="default"
+              size="sm"
+              onClick={() => {
+                navigate('/journals/new');
+                setMobileMenuOpen(false);
+              }}
+              data-testid="mobile-nav-create"
+            >
+              Create Journal
+            </Button>
+
+            <Button
               variant="outline"
               size="sm"
               onClick={handleLogout}
               data-testid="mobile-nav-logout"
+              aria-label="Logout"
             >
-              Logout
+              <Power size={16} /> Logout
             </Button>
 
             <Button
