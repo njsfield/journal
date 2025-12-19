@@ -7,6 +7,7 @@ import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
 import { JournalModule } from '../journal/journal.module';
 import { AnalyticsModule } from '../analytics/analytics.module';
+import { PromptsModule } from '../prompts/prompts.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { AnalyticsModule } from '../analytics/analytics.module';
     AuthModule,
     JournalModule,
     AnalyticsModule,
+    PromptsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

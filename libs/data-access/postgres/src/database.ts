@@ -1,4 +1,4 @@
-import { Pool, PoolClient, QueryResult } from 'pg';
+import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 
 export interface DatabaseConfig {
   user: string;
@@ -15,7 +15,7 @@ export class Database {
     this.pool = new Pool(config);
   }
 
-  async query<T = unknown>(
+  async query<T extends QueryResultRow = any>(
     text: string,
     params?: unknown[]
   ): Promise<QueryResult<T>> {

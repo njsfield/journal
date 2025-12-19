@@ -1,8 +1,9 @@
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_URL } from '../config';
 import { useNotification } from '../contexts/NotificationContext';
 import { authFetch } from '../utils/authFetch';
+import { PromptModal } from '../components/PromptModal';
 import {
   Card,
   CardContent,
@@ -22,12 +23,73 @@ import {
   buttonGroup,
 } from './createJournal.css';
 
+interface Prompt {
+  promptId: string;
+  prompt: string;
+  createdAt: string;
+}
+
 export function CreateJournal() {
   const navigate = useNavigate();
   const { addNotification } = useNotification();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [currentPrompt, setCurrentPrompt] = useState<Prompt | null>(null);
+  const [showPromptModal, setShowPromptModal] = useState(false);
+
+  useEffect(() => {
+    fetchLatestPrompt();
+  }, []);
+
+  const fetchLatestPrompt = async () => {
+    try {
+      const response = await authFetch(`${API_URL}/prompts/latest`);
+      if (!response.ok) {
+        return;
+      }
+
+      const data = await response.json();
+      if (data.prompt) {
+        const dismissedKey = `prompt-dismissed-${data.prompt.promptId}`;
+        const wasDismissed = localStorage.getItem(dismissedKey) === 'true';
+
+        if (!wasDismissed) {
+          setCurrentPrompt(data.prompt);
+          setShowPromptModal(true);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching prompt:', error);
+    }
+  };
+
+  const handleAcknowledgePrompt = async () => {
+    if (!currentPrompt) return;
+
+    try {
+      await authFetch(`${API_URL}/prompts/acknowledge`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ promptId: currentPrompt.promptId }),
+      });
+
+      // Clear from localStorage since it's acknowledged
+      localStorage.removeItem(`prompt-dismissed-${currentPrompt.promptId}`);
+      setShowPromptModal(false);
+    } catch (error) {
+      console.error('Error acknowledging prompt:', error);
+      setShowPromptModal(false);
+    }
+  };
+
+  const handleDismissPrompt = () => {
+    if (!currentPrompt) return;
+
+    // Store dismissal in localStorage so modal reappears on next visit
+    localStorage.setItem(`prompt-dismissed-${currentPrompt.promptId}`, 'true');
+    setShowPromptModal(false);
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -78,7 +140,15 @@ export function CreateJournal() {
 
   return (
     <div className={createJournalContainer}>
-      <Card style={{ maxWidth: '600px', width: '100%' }}>
+      {showPromptModal && currentPrompt && (
+        <PromptModal
+          prompt={currentPrompt.prompt}
+          promptId={currentPrompt.promptId}
+          onAcknowledge={handleAcknowledgePrompt}
+          onDismiss={handleDismissPrompt}
+        />
+      )}
+      <Card style={{ maxWidth: '600px', width: '100%', background: 'none' }}>
         <CardHeader>
           <CardTitle data-testid="create-journal-title">
             Create New Journal Entry

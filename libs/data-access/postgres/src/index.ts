@@ -5,3 +5,4 @@ export { JournalDAL, Journal } from './journal-dal';
 export { UserAnalysisDAL, UserAnalysis } from './user-analysis-dal';
 export { UserPreferenceDAL } from './user-preference-dal';
 export { UserNotificationDAL, UserNotification } from './user-notification-dal';
+export { UserPromptsDAL, UserPrompt } from './user-prompts-dal';

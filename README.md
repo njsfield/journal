@@ -103,3 +103,83 @@ yarn start:web
 # Terminal 2: Run Cypress
 yarn test:web
 ```
+
+## Prompts Service (Daily Reflection Questions)
+
+### Overview
+
+The prompts service is a daily cronjob that generates personalized reflection questions for users based on their journal analysis and recent entries. When users visit the "Create New Journal" page, they're presented with a thoughtful prompt in a modal to inspire their writing.
+
+### How It Works
+
+1. **Daily Generation**: A Kubernetes CronJob runs every morning at 2:00 AM
+2. **User Scanning**: Iterates through all users in the system
+3. **Prompt Creation**: For each user with analysis data:
+   - Fetches their latest user analysis (themes, patterns)
+   - Retrieves their most recent journal entry
+   - Calls OpenAI GPT-4o-mini to generate a single reflective question
+   - Stores the prompt in the `user_prompts` database table
+4. **Modal Presentation**: When a user visits `/journals/new`, the modal displays their latest unacknowledged prompt
+
+### Database Schema
+
+The `user_prompts` table stores generated prompts:
+
+```sql
+CREATE TABLE user_prompts (
+  "promptId" VARCHAR(255) PRIMARY KEY,
+  "userId" VARCHAR(255) NOT NULL,
+  "prompt" TEXT NOT NULL,
+  "acknowledgedAt" TIMESTAMP,
+  "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY ("userId") REFERENCES "user"("userId") ON DELETE CASCADE
+);
+```
+
+### Modal Behavior
+
+- **Dismiss (click outside)**: Modal closes but will reappear on next visit (stored in localStorage)
+- **Acknowledge (click button)**: Modal closes permanently, calls API to mark prompt as acknowledged
+
+### Manual Testing
+
+Run the prompts generation script manually:
+
+```bash
+# Requires API and database to be running
+yarn start:prompts
+```
+
+This will:
+- Connect to the database
+- Scan all users
+- Generate prompts for users with analysis data
+- Log success/skip/error counts
+- Exit when complete
+
+### Kubernetes Deployment
+
+The CronJob is configured in `k8s/base/prompts/cronjob.yaml`:
+
+- **Schedule**: `0 2 * * *` (2:00 AM daily)
+- **Concurrency Policy**: `Forbid` (prevents overlapping runs)
+- **Job History**: Keeps last 3 successful and 1 failed job
+- **Timeout**: 30 minutes
+- **Resources**: 128Mi-512Mi memory, 100m-500m CPU
+
+Build and deploy:
+
+```bash
+# Build Docker image
+docker build -t journal-prompts:local -f prompts/Dockerfile .
+
+# Deploy to Kubernetes (if using minikube)
+kubectl apply -f k8s/base/prompts/cronjob.yaml
+
+# Manually trigger a job for testing
+kubectl create job --from=cronjob/prompts-generator manual-prompts-test -n journal
+
+# Check job status
+kubectl get jobs -n journal
+kubectl logs job/manual-prompts-test -n journal
+```

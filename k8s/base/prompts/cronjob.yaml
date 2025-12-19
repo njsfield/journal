@@ -1,0 +1,78 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: prompts-generator
+  namespace: journal
+spec:
+  # Run every day at 2:00 AM
+  schedule: "0 2 * * *"
+  # Keep last 3 successful jobs and 1 failed job for debugging
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  # Don't allow concurrent runs - wait for previous job to complete
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      # Job timeout - 30 minutes should be plenty for prompt generation
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app: prompts-generator
+            job: daily-prompts
+        spec:
+          restartPolicy: OnFailure
+          initContainers:
+          - name: wait-for-postgres
+            image: busybox:1.35
+            command:
+            - sh
+            - -c
+            - |
+              until nc -z postgres-service 5432; do
+                echo "Waiting for PostgreSQL..."
+                sleep 2
+              done
+              echo "PostgreSQL is ready!"
+          containers:
+          - name: prompts-generator
+            image: journal-prompts:local
+            imagePullPolicy: Never  # For local minikube testing
+            env:
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: journal-config
+                  key: POSTGRES_HOST
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: journal-config
+                  key: POSTGRES_PORT
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: journal-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: journal-config
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: journal-secrets
+                  key: postgres-password
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: journal-secrets
+                  key: openai-api-key
+            resources:
+              requests:
+                memory: "128Mi"
+                cpu: "100m"
+              limits:
+                memory: "512Mi"
+                cpu: "500m"
